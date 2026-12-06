@@ -1,0 +1,142 @@
+{
+  "entities": {
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public competitive leaderboard profile for a Cheza Kenya player (zero PII).",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning player."
+        },
+        "playerName": {
+          "type": "string",
+          "description": "Public display name shown on the global leaderboard."
+        },
+        "teamName": {
+          "type": "string",
+          "description": "Most recent or favorite team name."
+        },
+        "topCategory": {
+          "type": "string",
+          "description": "Kenyan category name for the player's latest or top round."
+        },
+        "totalPoints": {
+          "type": "integer",
+          "description": "Cumulative career points across all completed matches."
+        },
+        "bestRoundScore": {
+          "type": "integer",
+          "description": "Highest score achieved in a single round."
+        },
+        "gamesPlayed": {
+          "type": "integer",
+          "description": "Total completed matches recorded."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public"],
+          "description": "Leaderboard visibility scope."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the entry was created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the entry was last updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "playerName",
+        "teamName",
+        "topCategory",
+        "totalPoints",
+        "bestRoundScore",
+        "gamesPlayed",
+        "visibility",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserMatchRecord": {
+      "title": "UserMatchRecord",
+      "description": "Private match history entry owned by an authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the match owner."
+        },
+        "categoryId": {
+          "type": "string",
+          "description": "Category identifier played in this match."
+        },
+        "categoryName": {
+          "type": "string",
+          "description": "Display name of the Kenyan category."
+        },
+        "winningTeam": {
+          "type": "string",
+          "description": "Name of the winning team."
+        },
+        "winningScore": {
+          "type": "integer",
+          "description": "Score of the winning team."
+        },
+        "teamSummaries": {
+          "type": "array",
+          "description": "Bounded list of up to 4 team score summary strings."
+        },
+        "roundSeconds": {
+          "type": "integer",
+          "description": "Configured round time limit in seconds (15 to 180)."
+        },
+        "totalCorrect": {
+          "type": "integer",
+          "description": "Total correct words across all teams in the match."
+        },
+        "totalPassed": {
+          "type": "integer",
+          "description": "Total passed words across all teams in the match."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the match was recorded (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the match record was last updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "categoryId",
+        "categoryName",
+        "winningTeam",
+        "winningScore",
+        "teamSummaries",
+        "roundSeconds",
+        "totalCorrect",
+        "totalPassed",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/leaderboard/{entryId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Global competitive leaderboard entries keyed by user UID."
+    },
+    "/users/{userId}/matches/{matchId}": {
+      "schema": { "$ref": "#/entities/UserMatchRecord" },
+      "description": "User-scoped history of completed Kenyan charades team matches."
+    }
+  }
+}

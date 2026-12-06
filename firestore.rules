@@ -1,0 +1,124 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidLeaderboardEntry(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.playerName is string && data.playerName.size() >= 2 && data.playerName.size() <= 30 &&
+             data.teamName is string && data.teamName.size() >= 2 && data.teamName.size() <= 30 &&
+             data.topCategory is string && data.topCategory.size() >= 2 && data.topCategory.size() <= 40 &&
+             data.totalPoints is int && data.totalPoints >= 0 && data.totalPoints <= 1000000 &&
+             data.bestRoundScore is int && data.bestRoundScore >= 0 && data.bestRoundScore <= 500 &&
+             data.gamesPlayed is int && data.gamesPlayed >= 1 && data.gamesPlayed <= 100000 &&
+             data.visibility == 'public' &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidUserMatch(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.categoryId is string && data.categoryId.size() >= 2 && data.categoryId.size() <= 30 &&
+             data.categoryName is string && data.categoryName.size() >= 2 && data.categoryName.size() <= 40 &&
+             data.winningTeam is string && data.winningTeam.size() >= 2 && data.winningTeam.size() <= 30 &&
+             data.winningScore is int && data.winningScore >= 0 && data.winningScore <= 500 &&
+             data.teamSummaries is list && data.teamSummaries.size() >= 1 && data.teamSummaries.size() <= 4 &&
+             data.teamSummaries[0] is string && data.teamSummaries[0].size() <= 60 &&
+             data.roundSeconds is int && data.roundSeconds >= 15 && data.roundSeconds <= 180 &&
+             data.totalCorrect is int && data.totalCorrect >= 0 && data.totalCorrect <= 500 &&
+             data.totalPassed is int && data.totalPassed >= 0 && data.totalPassed <= 500 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /leaderboard/{entryId} {
+      allow get: if isSignedIn() && isValidId(entryId) && existing().visibility == 'public';
+      allow list: if isSignedIn() && existing().visibility == 'public';
+
+      allow create: if isSignedIn() &&
+                       isValidId(entryId) &&
+                       entryId == request.auth.uid &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'playerName', 'teamName', 'topCategory',
+                         'totalPoints', 'bestRoundScore', 'gamesPlayed', 'visibility',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'playerName', 'teamName', 'topCategory',
+                         'totalPoints', 'bestRoundScore', 'gamesPlayed', 'visibility',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidLeaderboardEntry(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(entryId) &&
+                       entryId == request.auth.uid &&
+                       existing().userId == request.auth.uid &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidLeaderboardEntry(incoming()) && (
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'playerName', 'teamName', 'topCategory',
+                           'totalPoints', 'bestRoundScore', 'gamesPlayed', 'updatedAt'
+                         ]) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'playerName', 'updatedAt'
+                         ])
+                       );
+
+      allow delete: if isSignedIn() && isValidId(entryId) && existing().userId == request.auth.uid;
+    }
+
+    match /users/{userId}/matches/{matchId} {
+      allow get: if isSignedIn() && isValidId(matchId) && request.auth.uid == userId;
+      allow list: if isSignedIn() && request.auth.uid == userId;
+
+      allow create: if isSignedIn() &&
+                       isValidId(matchId) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == userId &&
+                       incoming().keys().hasAll([
+                         'userId', 'categoryId', 'categoryName', 'winningTeam',
+                         'winningScore', 'teamSummaries', 'roundSeconds',
+                         'totalCorrect', 'totalPassed', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'categoryId', 'categoryName', 'winningTeam',
+                         'winningScore', 'teamSummaries', 'roundSeconds',
+                         'totalCorrect', 'totalPassed', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserMatch(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(matchId) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidUserMatch(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['winningTeam', 'updatedAt']);
+
+      allow delete: if isSignedIn() && isValidId(matchId) && request.auth.uid == userId;
+    }
+  }
+}

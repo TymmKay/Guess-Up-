@@ -1,0 +1,6 @@
+{
+  "name": "GuessUp!",
+  "description": "A fast-paced Kenyan team charades and quick-describe party game with gesture controls, custom round timers, and a global leaderboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
