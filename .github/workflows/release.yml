@@ -1,4 +1,4 @@
-name: Build & Release APK
+}name: Build & Release APK
 
 on:
   push:
@@ -35,12 +35,6 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: Restore signing keystore
-        run: |
-          if [ ! -f debug.keystore ]; then
-            base64 -d debug.keystore.base64 > debug.keystore
-          fi
-
       - name: Make gradlew executable
         run: chmod +x gradlew
 
@@ -71,7 +65,7 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ steps.release_meta.outputs.tag }}
+          tag_name: ${{ steps.release_meta.outputs.tag }
           name: "GuessUp! ${{ steps.release_meta.outputs.tag }}"
           body_path: CHANGELOG.md
           files: ${{ steps.release_meta.outputs.apk }}
