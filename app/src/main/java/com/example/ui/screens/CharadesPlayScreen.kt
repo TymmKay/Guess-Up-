@@ -280,13 +280,13 @@ private fun ReadyHandoffView(
                                 Text(
                                     text = t.name,
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = if (isActive) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    color = if (isActive) Color(0xFF141517) else MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 1
                                 )
                                 Text(
                                     text = "${t.score}",
                                     style = MaterialTheme.typography.headlineMedium,
-                                    color = if (isActive) Color.White else MaterialTheme.colorScheme.onSurface
+                                    color = if (isActive) Color(0xFF141517) else MaterialTheme.colorScheme.onSurface
                                 )
                             }
                         }
@@ -297,7 +297,10 @@ private fun ReadyHandoffView(
             Button(
                 onClick = onBeginRound,
                 shape = RoundedCornerShape(20.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = teamColor),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = teamColor,
+                    contentColor = Color(0xFF141517)
+                ),
                 modifier = Modifier
                     .fillMaxWidth(0.45f)
                     .height(60.dp)
@@ -308,7 +311,7 @@ private fun ReadyHandoffView(
                 Text(
                     text = "Go",
                     style = MaterialTheme.typography.headlineMedium,
-                    color = Color.White
+                    fontWeight = FontWeight.Bold
                 )
             }
         }
@@ -327,7 +330,7 @@ private fun CountdownView(matchState: ActiveMatchState) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(teamColor)
+            .background(Color(0xFF121315))
             .windowInsetsPadding(WindowInsets.safeDrawing),
         contentAlignment = Alignment.Center
     ) {
@@ -335,7 +338,7 @@ private fun CountdownView(matchState: ActiveMatchState) {
             Text(
                 text = matchState.currentTeam.name.uppercase(),
                 style = MaterialTheme.typography.titleLarge,
-                color = Color.White.copy(alpha = 0.88f)
+                color = teamColor
             )
             Spacer(modifier = Modifier.height(6.dp))
             Text(
@@ -410,7 +413,7 @@ private fun ActivePlayingView(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Surface(
-                    color = Color.Black.copy(alpha = 0.25f),
+                    color = Color(0xFF1B1C1E),
                     shape = RoundedCornerShape(50)
                 ) {
                     Text(
@@ -422,13 +425,13 @@ private fun ActivePlayingView(
                 }
 
                 Surface(
-                    color = if (matchState.remainingSeconds <= 10) Color(0xFFB91C1C) else Color.White,
+                    color = if (matchState.remainingSeconds <= 10) Color(0xFFB91C1C) else Color(0xFF1B1C1E),
                     shape = RoundedCornerShape(14.dp)
                 ) {
                     Text(
                         text = formattedTime,
                         style = MaterialTheme.typography.headlineMedium,
-                        color = if (matchState.remainingSeconds <= 10) Color.White else Color.Black,
+                        color = Color.White,
                         modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)
                     )
                 }
@@ -498,7 +501,7 @@ private fun ActivePlayingView(
 
                 Card(
                     shape = RoundedCornerShape(28.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFF1B1C1E)),
                     elevation = CardDefaults.cardElevation(defaultElevation = 10.dp),
                     modifier = Modifier
                         .weight(1f)
@@ -515,14 +518,17 @@ private fun ActivePlayingView(
                                 Text(
                                     text = "Paused",
                                     style = MaterialTheme.typography.headlineLarge,
-                                    color = Color(0xFF141815)
+                                    color = Color.White
                                 )
                                 Spacer(modifier = Modifier.height(10.dp))
                                 Button(
                                     onClick = onTogglePause,
-                                    colors = ButtonDefaults.buttonColors(containerColor = teamColor)
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = teamColor,
+                                        contentColor = Color(0xFF141517)
+                                    )
                                 ) {
-                                    Text("Resume")
+                                    Text("Resume", fontWeight = FontWeight.Bold)
                                 }
                             }
                         } else {
@@ -568,7 +574,7 @@ private fun ActivePlayingView(
                                         Text(
                                             text = matchState.currentCard?.word ?: "Ready",
                                             style = MaterialTheme.typography.displayLarge.copy(fontSize = 52.sp, lineHeight = 58.sp),
-                                            color = Color(0xFF141815),
+                                            color = Color.White,
                                             textAlign = TextAlign.Center,
                                             modifier = Modifier.testTag("active_charades_word")
                                         )
@@ -576,13 +582,13 @@ private fun ActivePlayingView(
                                         if (matchState.showCardClue && !matchState.currentCard?.quickClue.isNullOrBlank()) {
                                             Spacer(modifier = Modifier.height(10.dp))
                                             Surface(
-                                                color = Color(0xFFF3F4F6),
+                                                color = Color(0xFF292B30),
                                                 shape = RoundedCornerShape(12.dp)
                                             ) {
                                                 Text(
                                                     text = matchState.currentCard?.quickClue ?: "",
                                                     style = MaterialTheme.typography.bodyLarge,
-                                                    color = Color(0xFF374151),
+                                                    color = Color(0xFFE5E7EB),
                                                     textAlign = TextAlign.Center,
                                                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
                                                 )
@@ -595,14 +601,14 @@ private fun ActivePlayingView(
                                                 Icon(
                                                     imageVector = Icons.Rounded.Lightbulb,
                                                     contentDescription = null,
-                                                    tint = teamColor,
+                                                    tint = PitaAmber,
                                                     modifier = Modifier.size(16.dp)
                                                 )
                                                 Spacer(modifier = Modifier.width(4.dp))
                                                 Text(
                                                     text = if (matchState.showCardClue) "Hide Clue" else "Clue",
                                                     style = MaterialTheme.typography.labelLarge,
-                                                    color = teamColor
+                                                    color = PitaAmber
                                                 )
                                             }
                                         }
@@ -678,13 +684,13 @@ private fun RoundReviewView(
                             modifier = Modifier.padding(20.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            Text(team.name, style = MaterialTheme.typography.titleLarge, color = Color.White)
+                            Text(team.name, style = MaterialTheme.typography.titleLarge, color = Color(0xFF141517), fontWeight = FontWeight.Bold)
                             Spacer(modifier = Modifier.height(6.dp))
-                            Text("+${matchState.turnCorrectCount}", style = MaterialTheme.typography.displayLarge, color = Color.White)
+                            Text("+${matchState.turnCorrectCount}", style = MaterialTheme.typography.displayLarge, color = Color(0xFF141517))
                             Text(
                                 text = "${matchState.turnCorrectCount} Correct • ${matchState.turnPassCount} Passed",
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = Color.White.copy(alpha = 0.88f)
+                                color = Color(0xFF141517).copy(alpha = 0.85f)
                             )
                         }
                     }
@@ -831,12 +837,12 @@ private fun MatchFinaleView(
                         Icon(
                             imageVector = Icons.Rounded.EmojiEvents,
                             contentDescription = "Winner",
-                            tint = Color(0xFFFFE082),
+                            tint = Color(0xFF141517),
                             modifier = Modifier.size(44.dp)
                         )
                         Spacer(modifier = Modifier.height(6.dp))
-                        Text("Winner: ${winner.name}", style = MaterialTheme.typography.headlineLarge, color = Color.White, textAlign = TextAlign.Center)
-                        Text("${winner.score} Points", style = MaterialTheme.typography.titleLarge, color = Color.White.copy(alpha = 0.92f))
+                        Text("Winner: ${winner.name}", style = MaterialTheme.typography.headlineLarge, color = Color(0xFF141517), textAlign = TextAlign.Center, fontWeight = FontWeight.Bold)
+                        Text("${winner.score} Points", style = MaterialTheme.typography.titleLarge, color = Color(0xFF141517).copy(alpha = 0.85f))
                     }
                 }
 
@@ -901,22 +907,31 @@ private fun MatchFinaleView(
                 modifier = Modifier.weight(1f).fillMaxHeight()
             ) {
                 Column(modifier = Modifier.fillMaxSize().padding(14.dp)) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(92.dp)
-                            .clip(RoundedCornerShape(16.dp))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Image(
-                            painter = painterResource(id = R.drawable.img_trophy_podium),
-                            contentDescription = "Celebration",
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize()
-                        )
+                        Box(
+                            modifier = Modifier
+                                .size(52.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(Color(0xFF1B1C1E))
+                                .padding(2.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Image(
+                                painter = painterResource(id = R.drawable.img_app_icon_guessup),
+                                contentDescription = "GuessUp!",
+                                contentScale = ContentScale.Fit,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        }
+                        Column {
+                            Text("Final Standings", style = MaterialTheme.typography.titleLarge)
+                            Text(matchState.category.title, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                        }
                     }
-                    Spacer(modifier = Modifier.height(10.dp))
-                    Text("Standings", style = MaterialTheme.typography.titleMedium)
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
                     LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         itemsIndexed(rankedTeams) { idx, team ->
                             val color = TeamColors[team.colorIndex % TeamColors.size]

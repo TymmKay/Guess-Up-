@@ -5,6 +5,9 @@ import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -12,6 +15,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Leaderboard
@@ -36,29 +41,30 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.credentials.CredentialManager
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.navArgument
 import com.example.audio.GameFeedbackPlayer
 import com.example.auth.attemptAutoSignIn
 import com.example.auth.signOutUser
-import com.example.data.DeckRepository
 import com.example.data.LeaderboardRepository
 import com.example.data.PreferencesRepository
 import com.example.ui.screens.AuthScreen
 import com.example.ui.screens.CharadesPlayScreen
-import com.example.ui.screens.DeckEditorScreen
 import com.example.ui.screens.HistoryScreen
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.LeaderboardScreen
@@ -76,10 +82,7 @@ object ChezaRoutes {
     const val LEADERBOARD = "leaderboard"
     const val HISTORY = "history"
     const val SETUP = "setup"
-    const val DECK_EDITOR = "deck_editor/{deckId}"
     const val PLAY = "play"
-
-    fun deckEditor(deckId: String): String = "deck_editor/$deckId"
 }
 
 class MainActivity : ComponentActivity() {
@@ -163,9 +166,6 @@ private fun ChezaAuthenticatedRoot(
     val prefsRepo = remember(appContext) {
         PreferencesRepository(appContext)
     }
-    val deckRepo = remember(appContext) {
-        DeckRepository(appContext)
-    }
     val feedbackPlayer = remember(appContext) {
         GameFeedbackPlayer(appContext)
     }
@@ -180,7 +180,6 @@ private fun ChezaAuthenticatedRoot(
         factory = ChezaViewModel.factory(
             leaderboardRepository = leaderboardRepo,
             preferencesRepository = prefsRepo,
-            deckRepository = deckRepo,
             currentUserId = user.uid,
             defaultDisplayName = displayName
         )
@@ -291,7 +290,27 @@ private fun ChezaAuthenticatedRoot(
                     .padding(innerPadding)
             ) {
                 if (showChrome && useRail) {
-                    NavigationRail(containerColor = MaterialTheme.colorScheme.surface) {
+                    NavigationRail(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        header = {
+                            Box(
+                                modifier = Modifier
+                                    .padding(top = 8.dp, bottom = 6.dp)
+                                    .size(48.dp)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(Color(0xFF1B1C1E))
+                                    .padding(2.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Image(
+                                    painter = painterResource(id = R.drawable.img_app_icon_guessup),
+                                    contentDescription = "GuessUp! logo",
+                                    contentScale = ContentScale.Fit,
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                            }
+                        }
+                    ) {
                         NavigationRailItem(
                             selected = currentRoute == ChezaRoutes.HOME,
                             onClick = {
@@ -349,52 +368,8 @@ private fun ChezaAuthenticatedRoot(
                             onSelectPlayMode = { viewModel.setPlayMode(it) },
                             onAdjustRoundSeconds = { viewModel.setRoundSeconds(it) },
                             onSetTeamCount = { viewModel.setTeamCount(it) },
-                            onOpenDeckEditor = { deckId ->
-                                navController.navigate(ChezaRoutes.deckEditor(deckId))
-                            },
-                            onCreateDeck = { title, subtitle, hex ->
-                                viewModel.createCustomDeck(title, subtitle, hex) { newId ->
-                                    navController.navigate(ChezaRoutes.deckEditor(newId))
-                                }
-                            },
                             onOpenSetup = { navController.navigate(ChezaRoutes.SETUP) },
                             onQuickStartMatch = launchMatchDirectly
-                        )
-                    }
-
-                    composable(
-                        route = ChezaRoutes.DECK_EDITOR,
-                        arguments = listOf(navArgument("deckId") { type = NavType.StringType })
-                    ) { entry ->
-                        val deckId = entry.arguments?.getString("deckId") ?: selectedCategoryId
-                        val deck = categories.firstOrNull { it.id == deckId } ?: categories.first()
-                        DeckEditorScreen(
-                            category = deck,
-                            onBack = { navController.popBackStack() },
-                            onUpdateDeckMeta = { title, sub, hex ->
-                                viewModel.updateDeckMeta(deck.id, title, sub, hex)
-                            },
-                            onAddCard = { word, clue ->
-                                viewModel.addCardToDeck(deck.id, word, clue)
-                            },
-                            onUpdateCard = { idx, word, clue ->
-                                viewModel.updateCardInDeck(deck.id, idx, word, clue)
-                            },
-                            onDeleteCard = { idx ->
-                                viewModel.deleteCardFromDeck(deck.id, idx)
-                            },
-                            onDeleteCustomDeck = {
-                                viewModel.deleteCustomDeck(deck.id) {
-                                    navController.popBackStack()
-                                }
-                            },
-                            onResetBuiltInDeck = {
-                                viewModel.resetBuiltInDeck(deck.id)
-                            },
-                            onPlayDeck = {
-                                viewModel.selectCategory(deck.id)
-                                launchMatchDirectly(deck.id)
-                            }
                         )
                     }
 

@@ -26,13 +26,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -42,15 +40,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -78,60 +71,11 @@ fun HomeScreen(
     onSelectPlayMode: (PlayMode) -> Unit,
     onAdjustRoundSeconds: (Int) -> Unit,
     onSetTeamCount: (Int) -> Unit,
-    onOpenDeckEditor: (String) -> Unit,
-    onCreateDeck: (title: String, subtitle: String, accentHex: Long) -> Unit,
     onOpenSetup: () -> Unit,
     onQuickStartMatch: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val selectedCategory = categories.firstOrNull { it.id == selectedCategoryId } ?: categories.first()
-    var showCreateDeckDialog by remember { mutableStateOf(false) }
-
-    if (showCreateDeckDialog) {
-        var deckTitle by remember { mutableStateOf("") }
-        var deckSub by remember { mutableStateOf("") }
-        AlertDialog(
-            onDismissRequest = { showCreateDeckDialog = false },
-            title = { Text("New Custom Deck") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
-                        value = deckTitle,
-                        onValueChange = { deckTitle = it.take(32) },
-                        label = { Text("Deck Name") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    OutlinedTextField(
-                        value = deckSub,
-                        onValueChange = { deckSub = it.take(40) },
-                        label = { Text("Topic (optional)") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        showCreateDeckDialog = false
-                        onCreateDeck(
-                            deckTitle.ifBlank { "My Deck" },
-                            deckSub.ifBlank { "Custom Words" },
-                            0xFF0F5E42L
-                        )
-                    }
-                ) {
-                    Text("Create & Edit")
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showCreateDeckDialog = false }) {
-                    Text("Cancel")
-                }
-            }
-        )
-    }
 
     BoxWithConstraints(
         modifier = modifier
@@ -145,7 +89,7 @@ fun HomeScreen(
                 modifier = Modifier.fillMaxSize(),
                 horizontalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                // LEFT PANE: Mode Chips + Decks Grid + Create Button
+                // LEFT PANE: Mode Chips + Read-Only Decks Grid
                 Column(
                     modifier = Modifier
                         .weight(1.35f)
@@ -162,17 +106,16 @@ fun HomeScreen(
                             style = MaterialTheme.typography.headlineMedium,
                             color = MaterialTheme.colorScheme.onBackground
                         )
-                        OutlinedButton(
-                            onClick = { showCreateDeckDialog = true },
-                            shape = RoundedCornerShape(50),
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                            modifier = Modifier
-                                .height(36.dp)
-                                .testTag("create_deck_button")
+                        Surface(
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            shape = RoundedCornerShape(50)
                         ) {
-                            Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text("New Deck", style = MaterialTheme.typography.labelLarge)
+                            Text(
+                                text = "${categories.sumOf { it.cards.size }} Words",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                            )
                         }
                     }
 
@@ -210,10 +153,6 @@ fun HomeScreen(
                                 category = category,
                                 isSelected = category.id == selectedCategory.id,
                                 onSelect = { onSelectCategory(category.id) },
-                                onEdit = {
-                                    onSelectCategory(category.id)
-                                    onOpenDeckEditor(category.id)
-                                },
                                 onQuickPlay = {
                                     onSelectCategory(category.id)
                                     onQuickStartMatch(category.id)
@@ -230,7 +169,6 @@ fun HomeScreen(
                     settings = settings,
                     onAdjustRoundSeconds = onAdjustRoundSeconds,
                     onSetTeamCount = onSetTeamCount,
-                    onEditDeck = { onOpenDeckEditor(selectedCategory.id) },
                     onOpenSetup = onOpenSetup,
                     onPlayNow = { onQuickStartMatch(selectedCategory.id) },
                     modifier = Modifier
@@ -250,7 +188,6 @@ fun HomeScreen(
                         settings = settings,
                         onAdjustRoundSeconds = onAdjustRoundSeconds,
                         onSetTeamCount = onSetTeamCount,
-                        onEditDeck = { onOpenDeckEditor(selectedCategory.id) },
                         onOpenSetup = onOpenSetup,
                         onPlayNow = { onQuickStartMatch(selectedCategory.id) }
                     )
@@ -260,10 +197,6 @@ fun HomeScreen(
                         category = category,
                         isSelected = category.id == selectedCategory.id,
                         onSelect = { onSelectCategory(category.id) },
-                        onEdit = {
-                            onSelectCategory(category.id)
-                            onOpenDeckEditor(category.id)
-                        },
                         onQuickPlay = {
                             onSelectCategory(category.id)
                             onQuickStartMatch(category.id)
@@ -282,7 +215,6 @@ private fun QuickLaunchCard(
     settings: UserGameSettings,
     onAdjustRoundSeconds: (Int) -> Unit,
     onSetTeamCount: (Int) -> Unit,
-    onEditDeck: () -> Unit,
     onOpenSetup: () -> Unit,
     onPlayNow: () -> Unit,
     modifier: Modifier = Modifier
@@ -293,7 +225,7 @@ private fun QuickLaunchCard(
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
         elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
-        modifier = modifier
+        modifier = modifier.border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.7f), RoundedCornerShape(24.dp))
     ) {
         Column(
             modifier = Modifier.fillMaxSize(),
@@ -302,43 +234,65 @@ private fun QuickLaunchCard(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(112.dp)
-            ) {
-                Image(
-                    painter = painterResource(id = R.drawable.img_kenya_hero_banner),
-                    contentDescription = "Deck backdrop",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize()
-                )
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.verticalGradient(
-                                colors = listOf(
-                                    Color.Black.copy(alpha = 0.10f),
-                                    Color.Black.copy(alpha = 0.78f)
-                                )
+                    .height(106.dp)
+                    .background(
+                        Brush.horizontalGradient(
+                            colors = listOf(
+                                accent.copy(alpha = 0.24f),
+                                MaterialTheme.colorScheme.surface
                             )
                         )
-                )
-                Column(
-                    modifier = Modifier
-                        .align(Alignment.BottomStart)
-                        .padding(14.dp)
+                    )
+                    .padding(14.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxSize(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Text(
-                        text = selectedCategory.title,
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = Color.White,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Text(
-                        text = "${selectedCategory.cards.size} words • ${settings.playMode.title}",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = Color.White.copy(alpha = 0.9f)
-                    )
+                    Box(
+                        modifier = Modifier
+                            .size(64.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(Color(0xFF1B1C1E))
+                            .border(1.5.dp, accent.copy(alpha = 0.65f), RoundedCornerShape(14.dp))
+                            .padding(2.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Image(
+                            painter = painterResource(id = R.drawable.img_app_icon_guessup),
+                            contentDescription = "GuessUp! emblem",
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
+                    Column(modifier = Modifier.weight(1f)) {
+                        Surface(
+                            color = accent.copy(alpha = 0.20f),
+                            shape = RoundedCornerShape(50)
+                        ) {
+                            Text(
+                                text = selectedCategory.badgeTag,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = accent,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = selectedCategory.title,
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            text = "${selectedCategory.cards.size} words • ${settings.playMode.title}",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
             }
 
@@ -418,44 +372,27 @@ private fun QuickLaunchCard(
                     }
                 }
 
-                // Edit Deck & Game Setup buttons
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                OutlinedButton(
+                    onClick = onOpenSetup,
+                    shape = RoundedCornerShape(14.dp),
+                    contentPadding = PaddingValues(horizontal = 12.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(44.dp)
+                        .testTag("setup_teams_timer_button")
                 ) {
-                    OutlinedButton(
-                        onClick = onEditDeck,
-                        shape = RoundedCornerShape(14.dp),
-                        contentPadding = PaddingValues(horizontal = 8.dp),
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(44.dp)
-                            .testTag("edit_deck_button")
-                    ) {
-                        Icon(Icons.Rounded.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text("Edit Words", maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-
-                    OutlinedButton(
-                        onClick = onOpenSetup,
-                        shape = RoundedCornerShape(14.dp),
-                        contentPadding = PaddingValues(horizontal = 8.dp),
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(44.dp)
-                            .testTag("setup_teams_timer_button")
-                    ) {
-                        Icon(Icons.Rounded.Tune, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text("Setup", maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
+                    Icon(Icons.Rounded.Tune, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text("Game Setup", maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
 
                 Button(
                     onClick = onPlayNow,
                     shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = accent),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = accent,
+                        contentColor = Color(0xFF141517)
+                    ),
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(54.dp)
@@ -463,7 +400,7 @@ private fun QuickLaunchCard(
                 ) {
                     Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(22.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Play Now", style = MaterialTheme.typography.titleLarge, color = Color.White)
+                    Text("Play Now", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -475,7 +412,6 @@ private fun DeckCardItem(
     category: KenyanCategory,
     isSelected: Boolean,
     onSelect: () -> Unit,
-    onEdit: () -> Unit,
     onQuickPlay: () -> Unit
 ) {
     val accent = Color(category.accentHex)
@@ -516,29 +452,16 @@ private fun DeckCardItem(
                     )
                 }
 
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(
-                        onClick = onEdit,
-                        modifier = Modifier.size(28.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Edit,
-                            contentDescription = "Edit ${category.title}",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(15.dp)
-                        )
-                    }
-                    IconButton(
-                        onClick = onQuickPlay,
-                        modifier = Modifier.size(28.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.PlayArrow,
-                            contentDescription = "Play ${category.title}",
-                            tint = accent,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
+                IconButton(
+                    onClick = onQuickPlay,
+                    modifier = Modifier.size(28.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.PlayArrow,
+                        contentDescription = "Play ${category.title}",
+                        tint = accent,
+                        modifier = Modifier.size(18.dp)
+                    )
                 }
             }
 

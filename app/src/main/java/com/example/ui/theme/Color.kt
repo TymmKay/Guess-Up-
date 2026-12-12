@@ -2,62 +2,51 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Kenyan Savannah & Nairobi Sunset Palette
-val EmeraldPrimary = Color(0xFF0F5E42)
-val OnEmerald = Color(0xFFFFFFFF)
-val EmeraldContainer = Color(0xFFC8F2DE)
-val OnEmeraldContainer = Color(0xFF04291B)
+// GuessUp Matte Charcoal, Crisp White & Golden Amber Palette
+val GuessUpGold = Color(0xFFEBB02F)
+val OnGuessUpGold = Color(0xFF141517)
+val GuessUpGoldContainer = Color(0xFF3A2D0E)
+val OnGuessUpGoldContainer = Color(0xFFFFE199)
 
-val TerracottaSecondary = Color(0xFFC8432B)
-val OnTerracotta = Color(0xFFFFFFFF)
-val TerracottaContainer = Color(0xFFFFDAD2)
-val OnTerracottaContainer = Color(0xFF410E04)
+val GuessUpCharcoalBg = Color(0xFF121315)
+val GuessUpCharcoalSurface = Color(0xFF18191C)
+val GuessUpCardSurface = Color(0xFF1E2024)
+val GuessUpElevatedSurface = Color(0xFF26292E)
+val GuessUpWhiteInk = Color(0xFFF7F8FA)
+val GuessUpSlateMuted = Color(0xFF9EA4B0)
+val GuessUpHairline = Color(0xFF31343B)
 
-val SavannahGold = Color(0xFFD98E00)
-val OnSavannahGold = Color(0xFFFFFFFF)
-val GoldContainer = Color(0xFFFFEAC2)
-val OnGoldContainer = Color(0xFF311E00)
+val GuessUpAccentEmerald = Color(0xFF34D399)
+val OnGuessUpEmerald = Color(0xFF052E1E)
+val GuessUpEmeraldContainer = Color(0xFF0E3B2B)
+val OnGuessUpEmeraldContainer = Color(0xFFBDF7DF)
 
-val WarmIvoryBackground = Color(0xFFFFFBF5)
-val WarmSandSurface = Color(0xFFF7F0E4)
-val WarmCardSurface = Color(0xFFFFFFFF)
-val ObsidianInk = Color(0xFF191D1A)
-val EarthyMuted = Color(0xFF566059)
-val ShukaBorder = Color(0xFFDCD3C4)
+val GuessUpAccentSky = Color(0xFF38BDF8)
+val OnGuessUpSky = Color(0xFF082F49)
+val GuessUpSkyContainer = Color(0xFF123347)
+val OnGuessUpSkyContainer = Color(0xFFD0F0FF)
 
-// Dark Theme Colors
-val EmeraldDarkPrimary = Color(0xFF4AE0A7)
-val OnEmeraldDark = Color(0xFF003824)
-val EmeraldDarkContainer = Color(0xFF0A4D35)
-val OnEmeraldDarkContainer = Color(0xFFC8F2DE)
-
-val TerracottaDarkSecondary = Color(0xFFFF8970)
-val OnTerracottaDark = Color(0xFF5E1708)
-val TerracottaDarkContainer = Color(0xFF8C2714)
-val OnTerracottaDarkContainer = Color(0xFFFFDAD2)
-
-val GoldDarkTertiary = Color(0xFFFFCC5C)
-val OnGoldDark = Color(0xFF422900)
-val GoldDarkContainer = Color(0xFF5E3C00)
-val OnGoldDarkContainer = Color(0xFFFFEAC2)
-
-val NightAcaciaBackground = Color(0xFF101512)
-val NightAcaciaSurface = Color(0xFF18201B)
-val NightCardSurface = Color(0xFF202A24)
-val IvoryInk = Color(0xFFF3EFE8)
-val SageMuted = Color(0xFF9EB0A4)
-val NightOutline = Color(0xFF37453C)
+// Light fallback palette (aligned with gold & charcoal)
+val LightGoldPrimary = Color(0xFFC88A08)
+val LightBg = Color(0xFFF6F6F4)
+val LightSurface = Color(0xFFFFFFFF)
+val LightCardSurface = Color(0xFFECECE8)
+val LightInk = Color(0xFF17181A)
+val LightMuted = Color(0xFF5A5E66)
+val LightOutline = Color(0xFFD4D4CE)
 
 // Semantic Game Feedback Colors
 val SawaGreen = Color(0xFF16A34A)
-val SawaGreenDeep = Color(0xFF0D7A36)
-val PitaAmber = Color(0xFFEA580C)
-val PitaAmberDeep = Color(0xFFB83E05)
+val SawaGreenDeep = Color(0xFF15803D)
+val PitaAmber = Color(0xFFEBB02F)
+val PitaAmberDeep = Color(0xFFB47806)
 
-// Team Badge Colors
+// Team Badge Colors (high-contrast on dark matte charcoal)
 val TeamColors = listOf(
-    Color(0xFF0F5E42), // Simba Emerald
-    Color(0xFFC8432B), // Chui Terracotta
-    Color(0xFFD98E00), // Mbogi Gold
-    Color(0xFF2563EB), // Pwani Ocean
+    Color(0xFFEBB02F), // GuessUp Amber
+    Color(0xFF22C55E), // Emerald
+    Color(0xFF38BDF8), // Sky
+    Color(0xFFF97316), // Flame Orange
+    Color(0xFFA855F7), // Violet
+    Color(0xFFEC4899)  // Magenta
 )

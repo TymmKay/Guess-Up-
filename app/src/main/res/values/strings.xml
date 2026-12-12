@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name">GuessUp!</string>
     <string name="sign_in_with_google">Sign in with Google</string>
-    <string name="auth_tagline">Fast team charades with custom decks, timers, and a global leaderboard.</string>
+    <string name="auth_tagline">Fast team charades with curated decks, timers, and a global leaderboard.</string>
     <string name="nav_play">Play</string>
     <string name="nav_leaderboard">Leaderboard</string>
     <string name="nav_history">History</string>

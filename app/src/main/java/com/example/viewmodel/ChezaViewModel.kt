@@ -5,7 +5,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.data.CharadesCard
-import com.example.data.DeckRepository
 import com.example.data.KenyanCategory
 import com.example.data.KenyanDecks
 import com.example.data.LeaderboardEntry
@@ -112,7 +111,6 @@ private fun defaultTeams(count: Int): List<TeamState> {
 class ChezaViewModel(
     private val leaderboardRepository: LeaderboardRepository,
     private val preferencesRepository: PreferencesRepository,
-    private val deckRepository: DeckRepository,
     private val currentUserId: String,
     private val defaultDisplayName: String
 ) : ViewModel() {
@@ -124,12 +122,8 @@ class ChezaViewModel(
             initialValue = UserGameSettings()
         )
 
-    val categories: StateFlow<List<KenyanCategory>> = deckRepository.categoriesFlow
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
-            initialValue = KenyanDecks.categories
-        )
+    val categories: StateFlow<List<KenyanCategory>> =
+        MutableStateFlow(KenyanDecks.categories).asStateFlow()
 
     val leaderboardState: StateFlow<UiState<List<LeaderboardEntry>>> =
         leaderboardRepository.observeGlobalLeaderboard()
@@ -251,61 +245,6 @@ class ChezaViewModel(
 
     fun setTouchControlsEnabled(enabled: Boolean) {
         viewModelScope.launch { preferencesRepository.saveTouchControlsEnabled(enabled) }
-    }
-
-    // --- Deck & Word Editing ---
-
-    fun createCustomDeck(
-        title: String,
-        subtitle: String,
-        accentHex: Long,
-        onCreated: (String) -> Unit = {}
-    ) {
-        viewModelScope.launch {
-            val newId = deckRepository.createCustomDeck(title, subtitle, accentHex)
-            _selectedCategoryId.value = newId
-            onCreated(newId)
-        }
-    }
-
-    fun updateDeckMeta(deckId: String, title: String, subtitle: String, accentHex: Long) {
-        viewModelScope.launch {
-            deckRepository.updateDeckMeta(deckId, title, subtitle, accentHex)
-        }
-    }
-
-    fun addCardToDeck(deckId: String, word: String, clue: String) {
-        viewModelScope.launch {
-            deckRepository.addCard(deckId, word, clue)
-        }
-    }
-
-    fun updateCardInDeck(deckId: String, index: Int, word: String, clue: String) {
-        viewModelScope.launch {
-            deckRepository.updateCard(deckId, index, word, clue)
-        }
-    }
-
-    fun deleteCardFromDeck(deckId: String, index: Int) {
-        viewModelScope.launch {
-            deckRepository.deleteCard(deckId, index)
-        }
-    }
-
-    fun deleteCustomDeck(deckId: String, onDeleted: () -> Unit = {}) {
-        viewModelScope.launch {
-            deckRepository.deleteCustomDeck(deckId)
-            if (_selectedCategoryId.value == deckId) {
-                _selectedCategoryId.value = KenyanDecks.categories.first().id
-            }
-            onDeleted()
-        }
-    }
-
-    fun resetBuiltInDeck(deckId: String) {
-        viewModelScope.launch {
-            deckRepository.resetBuiltInDeck(deckId)
-        }
     }
 
     fun updatePlayerNickname(newName: String) {
@@ -602,7 +541,6 @@ class ChezaViewModel(
         fun factory(
             leaderboardRepository: LeaderboardRepository,
             preferencesRepository: PreferencesRepository,
-            deckRepository: DeckRepository,
             currentUserId: String,
             defaultDisplayName: String
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
@@ -611,7 +549,6 @@ class ChezaViewModel(
                 return ChezaViewModel(
                     leaderboardRepository = leaderboardRepository,
                     preferencesRepository = preferencesRepository,
-                    deckRepository = deckRepository,
                     currentUserId = currentUserId,
                     defaultDisplayName = defaultDisplayName
                 ) as T
