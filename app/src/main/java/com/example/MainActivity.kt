@@ -66,6 +66,7 @@ import com.example.ui.screens.MatchSetupScreen
 import com.example.ui.theme.ChezaKenyaTheme
 import com.example.viewmodel.ChezaViewModel
 import com.google.firebase.Firebase
+import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.auth
@@ -98,22 +99,30 @@ fun AppNavigation() {
     val scope = rememberCoroutineScope()
     val credentialManager = remember(context) { CredentialManager.create(context) }
 
-    var currentUser by remember { mutableStateOf<FirebaseUser?>(Firebase.auth.currentUser) }
+    val hasFirebase = remember(context) { FirebaseApp.getApps(context).isNotEmpty() }
+
+    var currentUser by remember {
+        mutableStateOf<FirebaseUser?>(if (hasFirebase) Firebase.auth.currentUser else null)
+    }
     var isGuestMode by remember { mutableStateOf(false) }
 
-    DisposableEffect(Unit) {
-        val listener = FirebaseAuth.AuthStateListener { auth ->
-            currentUser = auth.currentUser
-            if (auth.currentUser != null) {
-                isGuestMode = false
+    DisposableEffect(hasFirebase) {
+        if (!hasFirebase) {
+            onDispose { }
+        } else {
+            val listener = FirebaseAuth.AuthStateListener { auth ->
+                currentUser = auth.currentUser
+                if (auth.currentUser != null) {
+                    isGuestMode = false
+                }
             }
+            Firebase.auth.addAuthStateListener(listener)
+            onDispose { Firebase.auth.removeAuthStateListener(listener) }
         }
-        Firebase.auth.addAuthStateListener(listener)
-        onDispose { Firebase.auth.removeAuthStateListener(listener) }
     }
 
-    LaunchedEffect(Unit) {
-        if (Firebase.auth.currentUser == null) {
+    LaunchedEffect(hasFirebase) {
+        if (hasFirebase && Firebase.auth.currentUser == null) {
             attemptAutoSignIn(
                 context = context,
                 credentialManager = credentialManager,
@@ -132,7 +141,7 @@ fun AppNavigation() {
         AuthScreen(
             onAuthSuccess = {
                 isGuestMode = false
-                currentUser = Firebase.auth.currentUser
+                currentUser = if (hasFirebase) Firebase.auth.currentUser else null
             },
             onPlayAsGuest = { isGuestMode = true }
         )
@@ -142,7 +151,7 @@ fun AppNavigation() {
                 user = user,
                 onAuthSuccess = {
                     isGuestMode = false
-                    currentUser = Firebase.auth.currentUser
+                    currentUser = if (hasFirebase) Firebase.auth.currentUser else null
                 },
                 onSignOut = {
                     if (user == null) {

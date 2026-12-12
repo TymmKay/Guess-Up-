@@ -35,6 +35,14 @@ jobs:
           distribution: temurin
           java-version: "21"
 
+      - name: Write google-services.json from secret
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+          fi
+
       - name: Make gradlew executable
         run: chmod +x gradlew
 
@@ -59,14 +67,31 @@ jobs:
           fi
           APK_NAME="GuessUp-${TAG}.apk"
           cp app/build/outputs/apk/debug/app-debug.apk "${APK_NAME}"
+          if [ -f CHANGELOG.md ]; then
+            HAS_CHANGELOG="true"
+          else
+            HAS_CHANGELOG="false"
+          fi
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
           echo "apk=${APK_NAME}" >> "$GITHUB_OUTPUT"
+          echo "has_changelog=${HAS_CHANGELOG}" >> "$GITHUB_OUTPUT"
 
       - name: Publish GitHub Release
+        if: steps.release_meta.outputs.has_changelog == 'true'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.release_meta.outputs.tag }}
           name: "GuessUp! ${{ steps.release_meta.outputs.tag }}"
           body_path: CHANGELOG.md
+          files: ${{ steps.release_meta.outputs.apk }}
+          make_latest: true
+
+      - name: Publish GitHub Release (auto notes)
+        if: steps.release_meta.outputs.has_changelog != 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.release_meta.outputs.tag }}
+          name: "GuessUp! ${{ steps.release_meta.outputs.tag }}"
+          generate_release_notes: true
           files: ${{ steps.release_meta.outputs.apk }}
           make_latest: true
