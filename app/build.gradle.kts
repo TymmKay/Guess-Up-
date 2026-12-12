@@ -32,9 +32,6 @@ android {
       keyAlias = "upload"
       keyPassword = System.getenv("KEY_PASSWORD")
     }
-    create("debugConfig") {
-      initWith(signingConfigs.getByName("debug"))
-    }
   }
 
   buildTypes {

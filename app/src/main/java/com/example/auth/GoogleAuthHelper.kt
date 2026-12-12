@@ -70,7 +70,7 @@ fun attemptAutoSignIn(
         onUnauthenticated()
         return
     }
-    if (clientId == "YOUR_WEB_CLIENT_ID" || clientId.isBlank()) {
+    if (clientId == "placeholder-client-id" || clientId == "YOUR_WEB_CLIENT_ID" || clientId.isBlank()) {
         onUnauthenticated()
         return
     }
@@ -182,7 +182,7 @@ fun onGoogleSignInClicked(
         onAuthError("Google Sign-In configuration missing: default_web_client_id not found")
         return
     }
-    if (clientId == "YOUR_WEB_CLIENT_ID" || clientId.isBlank()) {
+    if (clientId == "placeholder-client-id" || clientId == "YOUR_WEB_CLIENT_ID" || clientId.isBlank()) {
         onAuthError("Google Sign-In configuration missing: replace fallback default_web_client_id with google-services.json")
         return
     }
