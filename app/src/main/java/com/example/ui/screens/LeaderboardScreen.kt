@@ -23,8 +23,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.EmojiEvents
-import androidx.compose.material.icons.rounded.Leaderboard
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -54,6 +52,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.LeaderboardEntry
+import com.example.ui.icons.AppIcons
 import com.example.viewmodel.UiState
 
 private enum class LeaderboardSort {
@@ -236,7 +235,7 @@ private fun LeaderboardHeaderCard(
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
-                                imageVector = Icons.Rounded.EmojiEvents,
+                                imageVector = AppIcons.EmojiEvents,
                                 contentDescription = "Global Leaderboard",
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(30.dp)
@@ -340,7 +339,7 @@ private fun LeaderboardListContent(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.Leaderboard,
+                            imageVector = AppIcons.Leaderboard,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(40.dp)
@@ -421,7 +420,7 @@ private fun LeaderboardRowCard(
                 Box(contentAlignment = Alignment.Center) {
                     if (rank == 1) {
                         Icon(
-                            imageVector = Icons.Rounded.EmojiEvents,
+                            imageVector = AppIcons.EmojiEvents,
                             contentDescription = "Rank 1",
                             tint = Color.White,
                             modifier = Modifier.size(18.dp)

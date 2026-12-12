@@ -17,13 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.Leaderboard
-import androidx.compose.material.icons.outlined.SportsEsports
-import androidx.compose.material.icons.rounded.History
-import androidx.compose.material.icons.rounded.Leaderboard
-import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -63,6 +56,7 @@ import com.example.auth.attemptAutoSignIn
 import com.example.auth.signOutUser
 import com.example.data.LeaderboardRepository
 import com.example.data.PreferencesRepository
+import com.example.ui.icons.AppIcons
 import com.example.ui.screens.AuthScreen
 import com.example.ui.screens.CharadesPlayScreen
 import com.example.ui.screens.HistoryScreen
@@ -239,7 +233,7 @@ private fun ChezaAuthenticatedRoot(
                             },
                             icon = {
                                 Icon(
-                                    imageVector = if (currentRoute == ChezaRoutes.HOME) Icons.Rounded.SportsEsports else Icons.Outlined.SportsEsports,
+                                    imageVector = if (currentRoute == ChezaRoutes.HOME) AppIcons.SportsEsports else AppIcons.SportsEsportsOutlined,
                                     contentDescription = stringResource(R.string.nav_play)
                                 )
                             },
@@ -256,7 +250,7 @@ private fun ChezaAuthenticatedRoot(
                             },
                             icon = {
                                 Icon(
-                                    imageVector = if (currentRoute == ChezaRoutes.LEADERBOARD) Icons.Rounded.Leaderboard else Icons.Outlined.Leaderboard,
+                                    imageVector = if (currentRoute == ChezaRoutes.LEADERBOARD) AppIcons.Leaderboard else AppIcons.LeaderboardOutlined,
                                     contentDescription = stringResource(R.string.nav_leaderboard)
                                 )
                             },
@@ -273,7 +267,7 @@ private fun ChezaAuthenticatedRoot(
                             },
                             icon = {
                                 Icon(
-                                    imageVector = if (currentRoute == ChezaRoutes.HISTORY) Icons.Rounded.History else Icons.Outlined.History,
+                                    imageVector = if (currentRoute == ChezaRoutes.HISTORY) AppIcons.History else AppIcons.HistoryOutlined,
                                     contentDescription = stringResource(R.string.nav_history)
                                 )
                             },
@@ -320,7 +314,7 @@ private fun ChezaAuthenticatedRoot(
                                 }
                             },
                             icon = {
-                                Icon(Icons.Rounded.SportsEsports, contentDescription = stringResource(R.string.nav_play))
+                                Icon(AppIcons.SportsEsports, contentDescription = stringResource(R.string.nav_play))
                             },
                             label = { Text(stringResource(R.string.nav_play)) }
                         )
@@ -333,7 +327,7 @@ private fun ChezaAuthenticatedRoot(
                                 }
                             },
                             icon = {
-                                Icon(Icons.Rounded.Leaderboard, contentDescription = stringResource(R.string.nav_leaderboard))
+                                Icon(AppIcons.Leaderboard, contentDescription = stringResource(R.string.nav_leaderboard))
                             },
                             label = { Text(stringResource(R.string.nav_leaderboard)) }
                         )
@@ -346,7 +340,7 @@ private fun ChezaAuthenticatedRoot(
                                 }
                             },
                             icon = {
-                                Icon(Icons.Rounded.History, contentDescription = stringResource(R.string.nav_history))
+                                Icon(AppIcons.History, contentDescription = stringResource(R.string.nav_history))
                             },
                             label = { Text(stringResource(R.string.nav_history)) }
                         )

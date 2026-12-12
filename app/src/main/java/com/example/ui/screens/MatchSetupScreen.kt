@@ -21,14 +21,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Remove
-import androidx.compose.material.icons.rounded.ScreenRotation
-import androidx.compose.material.icons.rounded.Timer
-import androidx.compose.material.icons.rounded.TouchApp
-import androidx.compose.material.icons.rounded.Vibration
-import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -57,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import com.example.data.KenyanCategory
 import com.example.data.PlayMode
 import com.example.data.UserGameSettings
+import com.example.ui.icons.AppIcons
 import com.example.ui.theme.TeamColors
 import com.example.viewmodel.TeamState
 import kotlin.math.roundToInt
@@ -284,7 +278,7 @@ private fun TimerConfigCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.Timer, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    Icon(AppIcons.Timer, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     Spacer(modifier = Modifier.width(6.dp))
                     Text("Round Time", style = MaterialTheme.typography.titleMedium)
                 }
@@ -358,7 +352,7 @@ private fun TeamsConfigCard(
                         onClick = { onSetTeamCount((teams.size - 1).coerceAtLeast(1)) },
                         modifier = Modifier.size(32.dp)
                     ) {
-                        Icon(Icons.Rounded.Remove, contentDescription = "Fewer teams", modifier = Modifier.size(18.dp))
+                        Icon(AppIcons.Remove, contentDescription = "Fewer teams", modifier = Modifier.size(18.dp))
                     }
                     Text("${teams.size} Teams", style = MaterialTheme.typography.labelLarge)
                     IconButton(
@@ -434,35 +428,35 @@ private fun ControlsCard(
         ) {
             Text("Controls", style = MaterialTheme.typography.titleMedium)
             ToggleSettingRow(
-                icon = Icons.Rounded.ScreenRotation,
+                icon = AppIcons.ScreenRotation,
                 title = "Forehead Tilt",
                 checked = settings.tiltEnabled,
                 onCheckedChange = onSetTiltEnabled,
                 tag = "toggle_tilt"
             )
             ToggleSettingRow(
-                icon = Icons.Rounded.TouchApp,
+                icon = AppIcons.TouchApp,
                 title = "Side Tap Buttons",
                 checked = settings.touchControlsEnabled,
                 onCheckedChange = onSetTouchControlsEnabled,
                 tag = "toggle_touch_assist"
             )
             ToggleSettingRow(
-                icon = Icons.Rounded.Lightbulb,
+                icon = AppIcons.Lightbulb,
                 title = "Show Word Clues",
                 checked = settings.showCluesByDefault,
                 onCheckedChange = onSetShowCluesByDefault,
                 tag = "toggle_clues"
             )
             ToggleSettingRow(
-                icon = Icons.Rounded.VolumeUp,
+                icon = AppIcons.VolumeUp,
                 title = "Sound",
                 checked = settings.soundEnabled,
                 onCheckedChange = onSetSoundEnabled,
                 tag = "toggle_sound"
             )
             ToggleSettingRow(
-                icon = Icons.Rounded.Vibration,
+                icon = AppIcons.Vibration,
                 title = "Vibration",
                 checked = settings.hapticsEnabled,
                 onCheckedChange = onSetHapticsEnabled,

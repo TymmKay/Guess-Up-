@@ -32,14 +32,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.CloudDone
-import androidx.compose.material.icons.rounded.EmojiEvents
-import androidx.compose.material.icons.rounded.FastForward
-import androidx.compose.material.icons.rounded.Lightbulb
-import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -80,6 +74,7 @@ import com.example.audio.GameFeedbackPlayer
 import com.example.data.UserGameSettings
 import com.example.sensor.TiltGesture
 import com.example.sensor.rememberTiltGestureMonitor
+import com.example.ui.icons.AppIcons
 import com.example.ui.theme.PitaAmber
 import com.example.ui.theme.PitaAmberDeep
 import com.example.ui.theme.SawaGreen
@@ -442,7 +437,7 @@ private fun ActivePlayingView(
                         modifier = Modifier.testTag("pause_round_button")
                     ) {
                         Icon(
-                            imageVector = if (matchState.isPaused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
+                            imageVector = if (matchState.isPaused) Icons.Rounded.PlayArrow else AppIcons.Pause,
                             contentDescription = if (matchState.isPaused) "Resume" else "Pause",
                             tint = Color.White
                         )
@@ -452,7 +447,7 @@ private fun ActivePlayingView(
                         modifier = Modifier.testTag("finish_round_early_button")
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.SkipNext,
+                            imageVector = AppIcons.SkipNext,
                             contentDescription = "Finish round",
                             tint = Color.White
                         )
@@ -557,7 +552,7 @@ private fun ActivePlayingView(
                                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                                     ) {
                                         Icon(
-                                            imageVector = Icons.Rounded.FastForward,
+                                            imageVector = AppIcons.FastForward,
                                             contentDescription = null,
                                             tint = PitaAmber,
                                             modifier = Modifier.size(56.dp)
@@ -599,7 +594,7 @@ private fun ActivePlayingView(
                                             Spacer(modifier = Modifier.height(6.dp))
                                             TextButton(onClick = onToggleClue) {
                                                 Icon(
-                                                    imageVector = Icons.Rounded.Lightbulb,
+                                                    imageVector = AppIcons.Lightbulb,
                                                     contentDescription = null,
                                                     tint = PitaAmber,
                                                     modifier = Modifier.size(16.dp)
@@ -775,7 +770,7 @@ private fun ReviewCardItem(
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Icon(
-                imageVector = if (item.isCorrect) Icons.Rounded.CheckCircle else Icons.Rounded.FastForward,
+                imageVector = if (item.isCorrect) Icons.Rounded.CheckCircle else AppIcons.FastForward,
                 contentDescription = if (item.isCorrect) "Correct" else "Pass",
                 tint = if (item.isCorrect) SawaGreen else PitaAmber
             )
@@ -835,7 +830,7 @@ private fun MatchFinaleView(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.EmojiEvents,
+                            imageVector = AppIcons.EmojiEvents,
                             contentDescription = "Winner",
                             tint = Color(0xFF141517),
                             modifier = Modifier.size(44.dp)
@@ -862,7 +857,7 @@ private fun MatchFinaleView(
                                 Text("Saving score...", style = MaterialTheme.typography.bodyMedium)
                             }
                             matchState.matchSavedToLeaderboard -> {
-                                Icon(Icons.Rounded.CloudDone, contentDescription = null, tint = SawaGreen)
+                                Icon(AppIcons.CloudDone, contentDescription = null, tint = SawaGreen)
                                 Text("Saved to Global Leaderboard!", style = MaterialTheme.typography.bodyMedium, color = SawaGreen)
                             }
                             else -> {

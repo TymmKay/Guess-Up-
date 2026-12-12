@@ -17,10 +17,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.Logout
-import androidx.compose.material.icons.rounded.History
-import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -35,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.example.data.UserMatchRecord
+import com.example.ui.icons.AppIcons
 import com.example.viewmodel.UiState
 
 @Composable
@@ -139,7 +136,7 @@ private fun ProfileSummaryCard(
                     .testTag("sign_out_button")
             ) {
                 Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.Logout,
+                    imageVector = AppIcons.Logout,
                     contentDescription = "Sign out",
                     modifier = Modifier.size(18.dp)
                 )
@@ -185,7 +182,7 @@ private fun MatchHistoryList(matchesState: UiState<List<UserMatchRecord>>) {
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.History,
+                            imageVector = AppIcons.History,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(40.dp)
@@ -231,7 +228,7 @@ private fun MatchHistoryList(matchesState: UiState<List<UserMatchRecord>>) {
                                             verticalAlignment = Alignment.CenterVertically,
                                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                                         ) {
-                                            Icon(Icons.Rounded.Timer, contentDescription = null, modifier = Modifier.size(14.dp))
+                                            Icon(AppIcons.Timer, contentDescription = null, modifier = Modifier.size(14.dp))
                                             Spacer(modifier = Modifier.width(4.dp))
                                             Text("${match.roundSeconds}s", style = MaterialTheme.typography.labelMedium)
                                         }

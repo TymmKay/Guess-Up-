@@ -26,11 +26,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Remove
-import androidx.compose.material.icons.rounded.Timer
-import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -59,6 +55,7 @@ import com.example.R
 import com.example.data.KenyanCategory
 import com.example.data.PlayMode
 import com.example.data.UserGameSettings
+import com.example.ui.icons.AppIcons
 import com.example.viewmodel.TeamState
 
 @Composable
@@ -323,10 +320,10 @@ private fun QuickLaunchCard(
                                     .size(34.dp)
                                     .testTag("quick_timer_minus")
                             ) {
-                                Icon(Icons.Rounded.Remove, contentDescription = "Less time", modifier = Modifier.size(16.dp))
+                                Icon(AppIcons.Remove, contentDescription = "Less time", modifier = Modifier.size(16.dp))
                             }
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Rounded.Timer, contentDescription = null, tint = accent, modifier = Modifier.size(15.dp))
+                                Icon(AppIcons.Timer, contentDescription = null, tint = accent, modifier = Modifier.size(15.dp))
                                 Spacer(modifier = Modifier.width(3.dp))
                                 Text("${settings.roundSeconds}s", style = MaterialTheme.typography.titleMedium)
                             }
@@ -355,10 +352,10 @@ private fun QuickLaunchCard(
                                 onClick = { onSetTeamCount((teamsCount - 1).coerceAtLeast(1)) },
                                 modifier = Modifier.size(34.dp)
                             ) {
-                                Icon(Icons.Rounded.Remove, contentDescription = "Fewer teams", modifier = Modifier.size(16.dp))
+                                Icon(AppIcons.Remove, contentDescription = "Fewer teams", modifier = Modifier.size(16.dp))
                             }
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Rounded.Groups, contentDescription = null, tint = accent, modifier = Modifier.size(15.dp))
+                                Icon(AppIcons.Groups, contentDescription = null, tint = accent, modifier = Modifier.size(15.dp))
                                 Spacer(modifier = Modifier.width(3.dp))
                                 Text("$teamsCount", style = MaterialTheme.typography.titleMedium)
                             }
@@ -381,7 +378,7 @@ private fun QuickLaunchCard(
                         .height(44.dp)
                         .testTag("setup_teams_timer_button")
                 ) {
-                    Icon(Icons.Rounded.Tune, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Icon(AppIcons.Tune, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(6.dp))
                     Text("Game Setup", maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }

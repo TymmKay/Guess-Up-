@@ -22,10 +22,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.Groups
-import androidx.compose.material.icons.rounded.Leaderboard
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -49,6 +45,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.auth.GoogleSignInButton
+import com.example.ui.icons.AppIcons
 
 @Composable
 fun AuthScreen(
@@ -146,17 +143,17 @@ fun AuthScreen(
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         AuthHighlightRow(
-                            icon = Icons.Rounded.Bolt,
+                            icon = AppIcons.Bolt,
                             title = "Instant Play",
                             subtitle = "Pick any deck and jump right into the round"
                         )
                         AuthHighlightRow(
-                            icon = Icons.Rounded.Groups,
+                            icon = AppIcons.Groups,
                             title = "Teams & Timers",
                             subtitle = "Customize teams, round limits, and play styles"
                         )
                         AuthHighlightRow(
-                            icon = Icons.Rounded.Leaderboard,
+                            icon = AppIcons.Leaderboard,
                             title = "Global Leaderboard",
                             subtitle = "Track scores and compete with friends"
                         )
@@ -231,12 +228,12 @@ fun AuthScreen(
                     Spacer(modifier = Modifier.height(16.dp))
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         AuthHighlightRow(
-                            icon = Icons.Rounded.Bolt,
+                            icon = AppIcons.Bolt,
                             title = "Instant Play",
                             subtitle = "Pick a deck and play in seconds"
                         )
                         AuthHighlightRow(
-                            icon = Icons.Rounded.Leaderboard,
+                            icon = AppIcons.Leaderboard,
                             title = "Teams & Ranks",
                             subtitle = "Custom teams, timers, and global scores"
                         )
