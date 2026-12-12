@@ -26,6 +26,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,6 +40,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -50,6 +52,7 @@ import com.example.ui.icons.AppIcons
 @Composable
 fun AuthScreen(
     onAuthSuccess: () -> Unit,
+    onPlayAsGuest: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var errorMessage by remember { mutableStateOf<String?>(null) }
@@ -189,6 +192,20 @@ fun AuthScreen(
                             },
                             onAuthError = { msg -> errorMessage = msg }
                         )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        OutlinedButton(
+                            onClick = onPlayAsGuest,
+                            shape = MaterialTheme.shapes.medium,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(48.dp)
+                                .testTag("guest_play_button")
+                        ) {
+                            Text(
+                                text = "Play Offline as Guest",
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                        }
                     }
                 }
             }
@@ -256,6 +273,20 @@ fun AuthScreen(
                         },
                         onAuthError = { msg -> errorMessage = msg }
                     )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    OutlinedButton(
+                        onClick = onPlayAsGuest,
+                        shape = MaterialTheme.shapes.medium,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
+                            .testTag("guest_play_button")
+                    ) {
+                        Text(
+                            text = "Play Offline as Guest",
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                    }
                 }
             }
         }

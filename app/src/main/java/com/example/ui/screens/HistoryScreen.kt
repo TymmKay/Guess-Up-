@@ -26,10 +26,15 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.example.auth.GoogleSignInButton
 import com.example.data.UserMatchRecord
 import com.example.ui.icons.AppIcons
 import com.example.viewmodel.UiState
@@ -39,6 +44,8 @@ fun HistoryScreen(
     matchesState: UiState<List<UserMatchRecord>>,
     userDisplayName: String,
     userEmail: String?,
+    isGuest: Boolean,
+    onAuthSuccess: () -> Unit,
     onSignOut: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -49,7 +56,61 @@ fun HistoryScreen(
     ) {
         val isLandscape = maxWidth > maxHeight || maxWidth >= 560.dp
 
-        if (isLandscape) {
+        if (isGuest) {
+            var guestAuthError by remember { mutableStateOf<String?>(null) }
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                Card(
+                    shape = RoundedCornerShape(24.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Icon(
+                            imageVector = AppIcons.History,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(44.dp)
+                        )
+                        Text("Guest Mode Active", style = MaterialTheme.typography.headlineMedium)
+                        Text(
+                            text = "Sign in with Google to track your match history across sessions.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        if (guestAuthError != null) {
+                            Text(
+                                text = guestAuthError ?: "",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
+                        GoogleSignInButton(
+                            onAuthSuccess = {
+                                guestAuthError = null
+                                onAuthSuccess()
+                            },
+                            onAuthError = { guestAuthError = it }
+                        )
+                        OutlinedButton(
+                            onClick = onSignOut,
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier.fillMaxWidth().height(46.dp)
+                        ) {
+                            Text("Back to Welcome Screen")
+                        }
+                    }
+                }
+            }
+        } else if (isLandscape) {
             Row(
                 modifier = Modifier.fillMaxSize(),
                 horizontalArrangement = Arrangement.spacedBy(16.dp)

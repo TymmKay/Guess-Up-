@@ -416,6 +416,24 @@ object KenyanDecks {
         )
     )
 
+    val totalUniqueWords: Int = categories.sumOf { it.cards.size }
+
+    val partyMixCategory: KenyanCategory by lazy {
+        KenyanCategory(
+            id = "party_mix",
+            title = "Party Mix",
+            subtitle = "All 6 Decks Shuffled",
+            description = "Every word from all 6 decks shuffled together for endless variety.",
+            badgeTag = "All $totalUniqueWords",
+            accentHex = 0xFFEBB02F,
+            cards = categories.flatMap { it.cards }.distinctBy { it.word }
+        )
+    }
+
+    val allPlayableCategories: List<KenyanCategory> by lazy {
+        listOf(partyMixCategory) + categories
+    }
+
     fun getCategoryById(id: String): KenyanCategory =
-        categories.firstOrNull { it.id == id } ?: categories.first()
+        allPlayableCategories.firstOrNull { it.id == id } ?: categories.first()
 }

@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
@@ -53,6 +54,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.KenyanCategory
+import com.example.data.KenyanDecks
 import com.example.data.PlayMode
 import com.example.data.UserGameSettings
 import com.example.ui.icons.AppIcons
@@ -108,7 +110,7 @@ fun HomeScreen(
                             shape = RoundedCornerShape(50)
                         ) {
                             Text(
-                                text = "${categories.sumOf { it.cards.size }} Words",
+                                text = "${KenyanDecks.totalUniqueWords} Words",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
@@ -145,7 +147,13 @@ fun HomeScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                         modifier = Modifier.weight(1f)
                     ) {
-                        items(categories, key = { it.id }) { category ->
+                        items(
+                            items = categories,
+                            key = { it.id },
+                            span = { category ->
+                                if (category.id == KenyanDecks.partyMixCategory.id) GridItemSpan(2) else GridItemSpan(1)
+                            }
+                        ) { category ->
                             DeckCardItem(
                                 category = category,
                                 isSelected = category.id == selectedCategory.id,
@@ -188,6 +196,53 @@ fun HomeScreen(
                         onOpenSetup = onOpenSetup,
                         onPlayNow = { onQuickStartMatch(selectedCategory.id) }
                     )
+                }
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "Decks",
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = MaterialTheme.colorScheme.onBackground
+                        )
+                        Surface(
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            shape = RoundedCornerShape(50)
+                        ) {
+                            Text(
+                                text = "${KenyanDecks.totalUniqueWords} Words",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                            )
+                        }
+                    }
+                }
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        PlayMode.entries.forEach { mode ->
+                            FilterChip(
+                                selected = settings.playMode == mode,
+                                onClick = { onSelectPlayMode(mode) },
+                                label = {
+                                    Text(
+                                        text = mode.title,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("home_mode_${mode.name.lowercase()}")
+                            )
+                        }
+                    }
                 }
                 items(categories, key = { it.id }) { category ->
                     DeckCardItem(

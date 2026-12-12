@@ -51,6 +51,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.auth.GoogleSignInButton
 import com.example.data.LeaderboardEntry
 import com.example.ui.icons.AppIcons
 import com.example.viewmodel.UiState
@@ -66,6 +67,8 @@ fun LeaderboardScreen(
     currentUserId: String,
     currentNickname: String,
     nicknameMessage: String?,
+    isGuest: Boolean,
+    onAuthSuccess: () -> Unit,
     onUpdateNickname: (String) -> Unit,
     onDismissNicknameMessage: () -> Unit,
     modifier: Modifier = Modifier
@@ -115,7 +118,54 @@ fun LeaderboardScreen(
     ) {
         val isLandscape = maxWidth > maxHeight || maxWidth >= 560.dp
 
-        if (isLandscape) {
+        if (isGuest) {
+            var guestAuthError by remember { mutableStateOf<String?>(null) }
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                Card(
+                    shape = RoundedCornerShape(24.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Icon(
+                            imageVector = AppIcons.Leaderboard,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(44.dp)
+                        )
+                        Text("Global Leaderboard", style = MaterialTheme.typography.headlineMedium)
+                        Text(
+                            text = "You're playing offline as a guest. Sign in with Google to view global rankings and save your scores.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        if (guestAuthError != null) {
+                            Text(
+                                text = guestAuthError ?: "",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
+                        GoogleSignInButton(
+                            onAuthSuccess = {
+                                guestAuthError = null
+                                onAuthSuccess()
+                            },
+                            onAuthError = { guestAuthError = it }
+                        )
+                    }
+                }
+            }
+        } else if (isLandscape) {
             Row(
                 modifier = Modifier.fillMaxSize(),
                 horizontalArrangement = Arrangement.spacedBy(16.dp)

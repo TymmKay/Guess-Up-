@@ -99,10 +99,14 @@ fun AppNavigation() {
     val credentialManager = remember(context) { CredentialManager.create(context) }
 
     var currentUser by remember { mutableStateOf<FirebaseUser?>(Firebase.auth.currentUser) }
+    var isGuestMode by remember { mutableStateOf(false) }
 
     DisposableEffect(Unit) {
         val listener = FirebaseAuth.AuthStateListener { auth ->
             currentUser = auth.currentUser
+            if (auth.currentUser != null) {
+                isGuestMode = false
+            }
         }
         Firebase.auth.addAuthStateListener(listener)
         onDispose { Firebase.auth.removeAuthStateListener(listener) }
@@ -113,7 +117,10 @@ fun AppNavigation() {
             attemptAutoSignIn(
                 context = context,
                 credentialManager = credentialManager,
-                onAuthSuccess = { currentUser = Firebase.auth.currentUser },
+                onAuthSuccess = {
+                    isGuestMode = false
+                    currentUser = Firebase.auth.currentUser
+                },
                 onUnauthenticated = {},
                 scope = scope
             )
@@ -121,20 +128,35 @@ fun AppNavigation() {
     }
 
     val user = currentUser
-    if (user == null) {
+    if (user == null && !isGuestMode) {
         AuthScreen(
-            onAuthSuccess = { currentUser = Firebase.auth.currentUser }
+            onAuthSuccess = {
+                isGuestMode = false
+                currentUser = Firebase.auth.currentUser
+            },
+            onPlayAsGuest = { isGuestMode = true }
         )
     } else {
-        key(user.uid) {
+        key(user?.uid ?: "guest") {
             ChezaAuthenticatedRoot(
                 user = user,
+                onAuthSuccess = {
+                    isGuestMode = false
+                    currentUser = Firebase.auth.currentUser
+                },
                 onSignOut = {
-                    signOutUser(
-                        credentialManager = credentialManager,
-                        scope = scope,
-                        onSignOutComplete = { currentUser = null }
-                    )
+                    if (user == null) {
+                        isGuestMode = false
+                    } else {
+                        signOutUser(
+                            credentialManager = credentialManager,
+                            scope = scope,
+                            onSignOutComplete = {
+                                isGuestMode = false
+                                currentUser = null
+                            }
+                        )
+                    }
                 }
             )
         }
@@ -143,19 +165,20 @@ fun AppNavigation() {
 
 @Composable
 private fun ChezaAuthenticatedRoot(
-    user: FirebaseUser,
+    user: FirebaseUser?,
+    onAuthSuccess: () -> Unit,
     onSignOut: () -> Unit
 ) {
     val context = LocalContext.current
     val appContext = context.applicationContext
-    val databaseId = remember(appContext) {
-        appContext.getString(R.string.firestore_database_id)
-    }
-    val firestore = remember(databaseId) {
-        FirebaseFirestore.getInstance(databaseId)
-    }
-    val leaderboardRepo = remember(firestore) {
-        LeaderboardRepository(firestore)
+    val isGuest = user == null
+    val leaderboardRepo = remember(user?.uid) {
+        if (user == null) {
+            null
+        } else {
+            val databaseId = appContext.getString(R.string.firestore_database_id)
+            LeaderboardRepository(FirebaseFirestore.getInstance(databaseId))
+        }
     }
     val prefsRepo = remember(appContext) {
         PreferencesRepository(appContext)
@@ -167,14 +190,14 @@ private fun ChezaAuthenticatedRoot(
         onDispose { feedbackPlayer.release() }
     }
 
-    val displayName = user.displayName?.takeIf { it.isNotBlank() } ?: "Player"
+    val displayName = user?.displayName?.takeIf { it.isNotBlank() } ?: if (isGuest) "Guest" else "Player"
 
     val viewModel: ChezaViewModel = viewModel(
-        key = user.uid,
+        key = user?.uid ?: "guest",
         factory = ChezaViewModel.factory(
             leaderboardRepository = leaderboardRepo,
             preferencesRepository = prefsRepo,
-            currentUserId = user.uid,
+            currentUserId = user?.uid ?: "",
             defaultDisplayName = displayName
         )
     )
@@ -380,10 +403,13 @@ private fun ChezaAuthenticatedRoot(
                             onSetRoundSeconds = { viewModel.setRoundSeconds(it) },
                             onSetRoundsPerTeam = { viewModel.setRoundsPerTeam(it) },
                             onSetTiltEnabled = { viewModel.setTiltEnabled(it) },
+                            onSetTiltSensitivity = { viewModel.setTiltSensitivity(it) },
                             onSetShowCluesByDefault = { viewModel.setShowCluesByDefault(it) },
                             onSetSoundEnabled = { viewModel.setSoundEnabled(it) },
                             onSetHapticsEnabled = { viewModel.setHapticsEnabled(it) },
                             onSetTouchControlsEnabled = { viewModel.setTouchControlsEnabled(it) },
+                            onSetPassPenaltyEnabled = { viewModel.setPassPenaltyEnabled(it) },
+                            onSetMaxPassesPerTurn = { viewModel.setMaxPassesPerTurn(it) },
                             onStartMatch = { launchMatchDirectly(selectedCategoryId) }
                         )
                     }
@@ -433,9 +459,11 @@ private fun ChezaAuthenticatedRoot(
                     composable(ChezaRoutes.LEADERBOARD) {
                         LeaderboardScreen(
                             leaderboardState = leaderboardState,
-                            currentUserId = user.uid,
+                            currentUserId = user?.uid ?: "",
                             currentNickname = effectiveNickname,
                             nicknameMessage = nicknameMessage,
+                            isGuest = isGuest,
+                            onAuthSuccess = onAuthSuccess,
                             onUpdateNickname = { viewModel.updatePlayerNickname(it) },
                             onDismissNicknameMessage = { viewModel.clearNicknameMessage() }
                         )
@@ -445,7 +473,9 @@ private fun ChezaAuthenticatedRoot(
                         HistoryScreen(
                             matchesState = userMatchesState,
                             userDisplayName = effectiveNickname,
-                            userEmail = user.email,
+                            userEmail = user?.email,
+                            isGuest = isGuest,
+                            onAuthSuccess = onAuthSuccess,
                             onSignOut = onSignOut
                         )
                     }

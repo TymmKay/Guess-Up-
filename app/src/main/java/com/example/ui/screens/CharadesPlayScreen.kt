@@ -1,10 +1,16 @@
 package com.example.ui.screens
 
+import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -71,6 +77,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.audio.GameFeedbackPlayer
+import com.example.data.PlayMode
 import com.example.data.UserGameSettings
 import com.example.sensor.TiltGesture
 import com.example.sensor.rememberTiltGestureMonitor
@@ -117,7 +124,7 @@ fun CharadesPlayScreen(
     }
 
     val handleOutcome: (Boolean) -> Unit = { isCorrect ->
-        if (!matchState.isPaused) {
+        if (!matchState.isPaused && (isCorrect || matchState.canPass)) {
             if (isCorrect) {
                 feedbackPlayer.playCorrect(settings.soundEnabled, settings.hapticsEnabled)
             } else {
@@ -134,9 +141,13 @@ fun CharadesPlayScreen(
         )
     }
 
-    // Quiet forehead tilt gesture listener only during active play when enabled in settings
+    // Quiet forehead tilt gesture listener only during active play when enabled in settings or Tilt mode
     rememberTiltGestureMonitor(
-        enabled = settings.tiltEnabled && !showExitDialog && matchState.phase == GamePhase.PLAYING && !matchState.isPaused,
+        enabled = (settings.tiltEnabled || matchState.playMode == PlayMode.FOREHEAD_TILT) &&
+            !showExitDialog &&
+            matchState.phase == GamePhase.PLAYING &&
+            !matchState.isPaused,
+        sensitivity = settings.tiltSensitivity,
         onGestureTriggered = { gesture ->
             handleOutcome(gesture == TiltGesture.CORRECT)
         }
@@ -370,13 +381,24 @@ private fun ActivePlayingView(
         val secs = matchState.remainingSeconds % 60
         if (mins > 0) String.format("%d:%02d", mins, secs) else "${secs}s"
     }
+    val pulseTransition = rememberInfiniteTransition(label = "timerPulse")
+    val pulseScale by pulseTransition.animateFloat(
+        initialValue = 1f,
+        targetValue = 1.12f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 360),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "timerPulseScale"
+    )
+    val timerScale = if (matchState.remainingSeconds in 1..5 && !matchState.isPaused) pulseScale else 1f
 
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(bgColor)
             .windowInsetsPadding(WindowInsets.safeDrawing)
-            .pointerInput(matchState.deckCursor, matchState.isPaused) {
+            .pointerInput(matchState.deckCursor, matchState.isPaused, matchState.canPass) {
                 if (!matchState.isPaused) {
                     detectVerticalDragGestures(
                         onDragStart = { dragAccumulated = 0f },
@@ -386,7 +408,7 @@ private fun ActivePlayingView(
                             if (dragAccumulated > 95f) {
                                 dragAccumulated = 0f
                                 onOutcome(true)
-                            } else if (dragAccumulated < -95f) {
+                            } else if (dragAccumulated < -95f && matchState.canPass) {
                                 dragAccumulated = 0f
                                 onOutcome(false)
                             }
@@ -412,7 +434,7 @@ private fun ActivePlayingView(
                     shape = RoundedCornerShape(50)
                 ) {
                     Text(
-                        text = "${matchState.currentTeam.name} • ${matchState.turnCorrectCount}",
+                        text = "${matchState.currentTeam.name} • ${matchState.turnScore}",
                         style = MaterialTheme.typography.titleMedium,
                         color = Color.White,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
@@ -421,7 +443,8 @@ private fun ActivePlayingView(
 
                 Surface(
                     color = if (matchState.remainingSeconds <= 10) Color(0xFFB91C1C) else Color(0xFF1B1C1E),
-                    shape = RoundedCornerShape(14.dp)
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.scale(timerScale)
                 ) {
                     Text(
                         text = formattedTime,
@@ -474,11 +497,19 @@ private fun ActivePlayingView(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 if (touchControlsEnabled) {
+                    val passButtonLabel = when (val left = matchState.passesRemaining) {
+                        null -> stringResource(R.string.gesture_pass)
+                        0 -> "NO PASSES"
+                        else -> "${stringResource(R.string.gesture_pass)}\n($left left)"
+                    }
                     Button(
                         onClick = { onOutcome(false) },
-                        enabled = !matchState.isPaused,
+                        enabled = !matchState.isPaused && matchState.canPass,
                         shape = RoundedCornerShape(24.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = PitaAmberDeep),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = PitaAmberDeep,
+                            disabledContainerColor = PitaAmberDeep.copy(alpha = 0.35f)
+                        ),
                         contentPadding = PaddingValues(8.dp),
                         modifier = Modifier
                             .width(114.dp)
@@ -486,8 +517,8 @@ private fun ActivePlayingView(
                             .testTag("pita_pass_button")
                     ) {
                         Text(
-                            text = stringResource(R.string.gesture_pass),
-                            style = MaterialTheme.typography.titleLarge,
+                            text = passButtonLabel,
+                            style = MaterialTheme.typography.titleMedium,
                             color = Color.White,
                             textAlign = TextAlign.Center
                         )
@@ -566,9 +597,21 @@ private fun ActivePlayingView(
                                 }
                                 GestureFlash.NONE -> {
                                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Surface(
+                                            color = Color(0xFF282A2F),
+                                            shape = RoundedCornerShape(50)
+                                        ) {
+                                            Text(
+                                                text = matchState.playMode.cardBanner,
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = PitaAmber,
+                                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                                            )
+                                        }
+                                        Spacer(modifier = Modifier.height(8.dp))
                                         Text(
                                             text = matchState.currentCard?.word ?: "Ready",
-                                            style = MaterialTheme.typography.displayLarge.copy(fontSize = 52.sp, lineHeight = 58.sp),
+                                            style = MaterialTheme.typography.displayLarge.copy(fontSize = 50.sp, lineHeight = 56.sp),
                                             color = Color.White,
                                             textAlign = TextAlign.Center,
                                             modifier = Modifier.testTag("active_charades_word")
@@ -681,9 +724,13 @@ private fun RoundReviewView(
                         ) {
                             Text(team.name, style = MaterialTheme.typography.titleLarge, color = Color(0xFF141517), fontWeight = FontWeight.Bold)
                             Spacer(modifier = Modifier.height(6.dp))
-                            Text("+${matchState.turnCorrectCount}", style = MaterialTheme.typography.displayLarge, color = Color(0xFF141517))
+                            Text("+${matchState.turnScore}", style = MaterialTheme.typography.displayLarge, color = Color(0xFF141517))
                             Text(
-                                text = "${matchState.turnCorrectCount} Correct • ${matchState.turnPassCount} Passed",
+                                text = if (matchState.passPenaltyEnabled) {
+                                    "${matchState.turnCorrectCount} Correct • ${matchState.turnPassCount} Passed (-1 each)"
+                                } else {
+                                    "${matchState.turnCorrectCount} Correct • ${matchState.turnPassCount} Passed"
+                                },
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = Color(0xFF141517).copy(alpha = 0.85f)
                             )
@@ -724,7 +771,12 @@ private fun RoundReviewView(
                             modifier = Modifier.fillMaxSize()
                         ) {
                             itemsIndexed(matchState.currentTurnResults) { index, item ->
-                                ReviewCardItem(index = index, item = item, onToggle = { onToggleItem(index) })
+                                ReviewCardItem(
+                                    index = index,
+                                    item = item,
+                                    passPenaltyEnabled = matchState.passPenaltyEnabled,
+                                    onToggle = { onToggleItem(index) }
+                                )
                             }
                         }
                     }
@@ -732,14 +784,25 @@ private fun RoundReviewView(
             }
         } else {
             Column(modifier = Modifier.fillMaxSize()) {
-                Text("${team.name}: +${matchState.turnCorrectCount}", style = MaterialTheme.typography.headlineMedium)
+                Text("${team.name}: +${matchState.turnScore}", style = MaterialTheme.typography.headlineMedium)
                 Spacer(modifier = Modifier.height(8.dp))
                 LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     itemsIndexed(matchState.currentTurnResults) { index, item ->
-                        ReviewCardItem(index = index, item = item, onToggle = { onToggleItem(index) })
+                        ReviewCardItem(
+                            index = index,
+                            item = item,
+                            passPenaltyEnabled = matchState.passPenaltyEnabled,
+                            onToggle = { onToggleItem(index) }
+                        )
                     }
                 }
-                Button(onClick = onConfirmTurn, modifier = Modifier.fillMaxWidth().height(54.dp)) {
+                Button(
+                    onClick = onConfirmTurn,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(54.dp)
+                        .testTag("confirm_round_button")
+                ) {
                     Text(if (isLastTurn) "Match Results" else "Next Team")
                 }
             }
@@ -751,6 +814,7 @@ private fun RoundReviewView(
 private fun ReviewCardItem(
     index: Int,
     item: com.example.viewmodel.PlayedCardResult,
+    passPenaltyEnabled: Boolean,
     onToggle: () -> Unit
 ) {
     Card(
@@ -781,7 +845,11 @@ private fun ReviewCardItem(
                 }
             }
             Text(
-                text = if (item.isCorrect) "+1" else "0",
+                text = when {
+                    item.isCorrect -> "+1"
+                    passPenaltyEnabled -> "-1"
+                    else -> "0"
+                },
                 style = MaterialTheme.typography.titleMedium,
                 color = if (item.isCorrect) SawaGreen else PitaAmber
             )
@@ -797,11 +865,26 @@ private fun MatchFinaleView(
     onOpenLeaderboard: () -> Unit,
     onExitToHome: () -> Unit
 ) {
+    val context = LocalContext.current
     val rankedTeams = remember(matchState.teams) {
         matchState.teams.sortedByDescending { it.score }
     }
     val winner = rankedTeams.first()
     val winnerColor = TeamColors[winner.colorIndex % TeamColors.size]
+
+    val shareResults: () -> Unit = {
+        val standingsText = rankedTeams.mapIndexed { idx, team ->
+            "${idx + 1}. ${team.name}: ${team.score} pts (${team.correctTotal} correct)"
+        }.joinToString("\n")
+        val shareBody = "GuessUp! Party Game — ${matchState.category.title}\n" +
+            "Winner: ${winner.name} (${winner.score} pts)\n\n$standingsText"
+        val shareIntent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, "GuessUp! Match Results")
+            putExtra(Intent.EXTRA_TEXT, shareBody)
+        }
+        context.startActivity(Intent.createChooser(shareIntent, "Share Match Results"))
+    }
 
     Box(
         modifier = Modifier
@@ -852,6 +935,13 @@ private fun MatchFinaleView(
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         when {
+                            matchState.isGuestMatch -> {
+                                Text(
+                                    text = "Guest match — sign in on Leaderboard to sync global scores.",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
                             matchState.isSubmittingMatch -> {
                                 CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
                                 Text("Saving score...", style = MaterialTheme.typography.bodyMedium)
@@ -871,11 +961,13 @@ private fun MatchFinaleView(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                         OutlinedButton(
-                            onClick = onOpenLeaderboard,
+                            onClick = shareResults,
                             shape = RoundedCornerShape(14.dp),
-                            modifier = Modifier.weight(1f).height(48.dp)
+                            modifier = Modifier.weight(1f).height(48.dp).testTag("share_results_button")
                         ) {
-                            Text("Leaderboard")
+                            Icon(AppIcons.Share, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("Share")
                         }
                         Button(
                             onClick = onPlayAgain,
@@ -887,11 +979,19 @@ private fun MatchFinaleView(
                             Text("Play Again")
                         }
                     }
-                    TextButton(
-                        onClick = onExitToHome,
-                        modifier = Modifier.fillMaxWidth().testTag("finale_home_button")
-                    ) {
-                        Text("Back to Decks")
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                        TextButton(
+                            onClick = onOpenLeaderboard,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text("Leaderboard")
+                        }
+                        TextButton(
+                            onClick = onExitToHome,
+                            modifier = Modifier.weight(1f).testTag("finale_home_button")
+                        ) {
+                            Text("Switch Deck")
+                        }
                     }
                 }
             }

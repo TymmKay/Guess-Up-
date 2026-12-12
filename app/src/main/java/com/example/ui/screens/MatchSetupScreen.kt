@@ -49,6 +49,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.data.KenyanCategory
 import com.example.data.PlayMode
+import com.example.data.TiltSensitivity
 import com.example.data.UserGameSettings
 import com.example.ui.icons.AppIcons
 import com.example.ui.theme.TeamColors
@@ -68,10 +69,13 @@ fun MatchSetupScreen(
     onSetRoundSeconds: (Int) -> Unit,
     onSetRoundsPerTeam: (Int) -> Unit,
     onSetTiltEnabled: (Boolean) -> Unit,
+    onSetTiltSensitivity: (TiltSensitivity) -> Unit,
     onSetShowCluesByDefault: (Boolean) -> Unit,
     onSetSoundEnabled: (Boolean) -> Unit,
     onSetHapticsEnabled: (Boolean) -> Unit,
     onSetTouchControlsEnabled: (Boolean) -> Unit,
+    onSetPassPenaltyEnabled: (Boolean) -> Unit,
+    onSetMaxPassesPerTurn: (Int) -> Unit,
     onStartMatch: () -> Unit
 ) {
     Scaffold(
@@ -139,10 +143,13 @@ fun MatchSetupScreen(
                         ControlsCard(
                             settings = settings,
                             onSetTiltEnabled = onSetTiltEnabled,
+                            onSetTiltSensitivity = onSetTiltSensitivity,
                             onSetTouchControlsEnabled = onSetTouchControlsEnabled,
                             onSetShowCluesByDefault = onSetShowCluesByDefault,
                             onSetSoundEnabled = onSetSoundEnabled,
-                            onSetHapticsEnabled = onSetHapticsEnabled
+                            onSetHapticsEnabled = onSetHapticsEnabled,
+                            onSetPassPenaltyEnabled = onSetPassPenaltyEnabled,
+                            onSetMaxPassesPerTurn = onSetMaxPassesPerTurn
                         )
                     }
 
@@ -207,10 +214,13 @@ fun MatchSetupScreen(
                     ControlsCard(
                         settings = settings,
                         onSetTiltEnabled = onSetTiltEnabled,
+                        onSetTiltSensitivity = onSetTiltSensitivity,
                         onSetTouchControlsEnabled = onSetTouchControlsEnabled,
                         onSetShowCluesByDefault = onSetShowCluesByDefault,
                         onSetSoundEnabled = onSetSoundEnabled,
-                        onSetHapticsEnabled = onSetHapticsEnabled
+                        onSetHapticsEnabled = onSetHapticsEnabled,
+                        onSetPassPenaltyEnabled = onSetPassPenaltyEnabled,
+                        onSetMaxPassesPerTurn = onSetMaxPassesPerTurn
                     )
                     Button(
                         onClick = onStartMatch,
@@ -413,11 +423,15 @@ private fun TeamsConfigCard(
 private fun ControlsCard(
     settings: UserGameSettings,
     onSetTiltEnabled: (Boolean) -> Unit,
+    onSetTiltSensitivity: (TiltSensitivity) -> Unit,
     onSetTouchControlsEnabled: (Boolean) -> Unit,
     onSetShowCluesByDefault: (Boolean) -> Unit,
     onSetSoundEnabled: (Boolean) -> Unit,
-    onSetHapticsEnabled: (Boolean) -> Unit
+    onSetHapticsEnabled: (Boolean) -> Unit,
+    onSetPassPenaltyEnabled: (Boolean) -> Unit,
+    onSetMaxPassesPerTurn: (Int) -> Unit
 ) {
+    val passLimits = listOf(0 to "Unlimited", 3 to "3 Max", 5 to "5 Max")
     Card(
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
@@ -426,7 +440,7 @@ private fun ControlsCard(
             modifier = Modifier.padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            Text("Controls", style = MaterialTheme.typography.titleMedium)
+            Text("Controls & Rules", style = MaterialTheme.typography.titleMedium)
             ToggleSettingRow(
                 icon = AppIcons.ScreenRotation,
                 title = "Forehead Tilt",
@@ -434,6 +448,29 @@ private fun ControlsCard(
                 onCheckedChange = onSetTiltEnabled,
                 tag = "toggle_tilt"
             )
+            if (settings.tiltEnabled || settings.playMode == PlayMode.FOREHEAD_TILT) {
+                Text(
+                    text = "Tilt Sensitivity",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 2.dp)
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    TiltSensitivity.entries.forEach { level ->
+                        FilterChip(
+                            selected = settings.tiltSensitivity == level,
+                            onClick = { onSetTiltSensitivity(level) },
+                            label = { Text(level.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("tilt_sensitivity_${level.name.lowercase()}")
+                        )
+                    }
+                }
+            }
             ToggleSettingRow(
                 icon = AppIcons.TouchApp,
                 title = "Side Tap Buttons",
@@ -448,6 +485,34 @@ private fun ControlsCard(
                 onCheckedChange = onSetShowCluesByDefault,
                 tag = "toggle_clues"
             )
+            ToggleSettingRow(
+                icon = AppIcons.Remove,
+                title = "Pass Penalty (-1 pt)",
+                checked = settings.passPenaltyEnabled,
+                onCheckedChange = onSetPassPenaltyEnabled,
+                tag = "toggle_pass_penalty"
+            )
+            Text(
+                text = "Passes Per Turn",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 2.dp)
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                passLimits.forEach { (limit, label) ->
+                    FilterChip(
+                        selected = settings.maxPassesPerTurn == limit,
+                        onClick = { onSetMaxPassesPerTurn(limit) },
+                        label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("max_passes_$limit")
+                    )
+                }
+            }
             ToggleSettingRow(
                 icon = AppIcons.VolumeUp,
                 title = "Sound",

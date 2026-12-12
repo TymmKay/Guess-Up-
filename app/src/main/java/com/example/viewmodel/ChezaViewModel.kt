@@ -11,6 +11,7 @@ import com.example.data.LeaderboardEntry
 import com.example.data.LeaderboardRepository
 import com.example.data.PlayMode
 import com.example.data.PreferencesRepository
+import com.example.data.TiltSensitivity
 import com.example.data.UserGameSettings
 import com.example.data.UserMatchRecord
 import com.google.firebase.firestore.FirebaseFirestoreException
@@ -70,6 +71,9 @@ data class ActiveMatchState(
     val teams: List<TeamState> = defaultTeams(2),
     val roundsPerTeam: Int = 2,
     val roundSeconds: Int = 60,
+    val passPenaltyEnabled: Boolean = false,
+    val maxPassesPerTurn: Int = 0,
+    val isGuestMatch: Boolean = false,
     val currentRoundNumber: Int = 1,
     val currentTeamIndex: Int = 0,
     val countdownValue: Int = 3,
@@ -95,6 +99,15 @@ data class ActiveMatchState(
 
     val turnPassCount: Int
         get() = currentTurnResults.count { !it.isCorrect }
+
+    val turnScore: Int
+        get() = if (passPenaltyEnabled) (turnCorrectCount - turnPassCount).coerceAtLeast(0) else turnCorrectCount
+
+    val passesRemaining: Int?
+        get() = if (maxPassesPerTurn > 0) (maxPassesPerTurn - turnPassCount).coerceAtLeast(0) else null
+
+    val canPass: Boolean
+        get() = passesRemaining?.let { it > 0 } ?: true
 }
 
 private fun defaultTeams(count: Int): List<TeamState> {
@@ -109,11 +122,13 @@ private fun defaultTeams(count: Int): List<TeamState> {
 }
 
 class ChezaViewModel(
-    private val leaderboardRepository: LeaderboardRepository,
+    private val leaderboardRepository: LeaderboardRepository?,
     private val preferencesRepository: PreferencesRepository,
     private val currentUserId: String,
     private val defaultDisplayName: String
 ) : ViewModel() {
+
+    val isGuest: Boolean = leaderboardRepository == null
 
     val settings: StateFlow<UserGameSettings> = preferencesRepository.settingsFlow
         .stateIn(
@@ -123,47 +138,55 @@ class ChezaViewModel(
         )
 
     val categories: StateFlow<List<KenyanCategory>> =
-        MutableStateFlow(KenyanDecks.categories).asStateFlow()
+        MutableStateFlow(KenyanDecks.allPlayableCategories).asStateFlow()
 
     val leaderboardState: StateFlow<UiState<List<LeaderboardEntry>>> =
-        leaderboardRepository.observeGlobalLeaderboard()
-            .map<List<LeaderboardEntry>, UiState<List<LeaderboardEntry>>> { entries ->
-                UiState.Success(entries)
-            }
-            .catch { error ->
-                val firestoreError = generateSequence(error) { it.cause }
-                    .filterIsInstance<FirebaseFirestoreException>()
-                    .firstOrNull()
-                if (firestoreError == null && error is CancellationException) throw error
-                val rootError = firestoreError ?: error
-                Log.w(TAG, "Error observing leaderboard", rootError)
-                emit(UiState.Error(rootError.message ?: "Unable to load global leaderboard."))
-            }
-            .stateIn(
-                scope = viewModelScope,
-                started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
-                initialValue = UiState.Loading
-            )
+        if (leaderboardRepository == null) {
+            MutableStateFlow<UiState<List<LeaderboardEntry>>>(UiState.Success(emptyList())).asStateFlow()
+        } else {
+            leaderboardRepository.observeGlobalLeaderboard()
+                .map<List<LeaderboardEntry>, UiState<List<LeaderboardEntry>>> { entries ->
+                    UiState.Success(entries)
+                }
+                .catch { error ->
+                    val firestoreError = generateSequence(error) { it.cause }
+                        .filterIsInstance<FirebaseFirestoreException>()
+                        .firstOrNull()
+                    if (firestoreError == null && error is CancellationException) throw error
+                    val rootError = firestoreError ?: error
+                    Log.w(TAG, "Error observing leaderboard", rootError)
+                    emit(UiState.Error(rootError.message ?: "Unable to load global leaderboard."))
+                }
+                .stateIn(
+                    scope = viewModelScope,
+                    started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
+                    initialValue = UiState.Loading
+                )
+        }
 
     val userMatchesState: StateFlow<UiState<List<UserMatchRecord>>> =
-        leaderboardRepository.observeUserMatches(currentUserId)
-            .map<List<UserMatchRecord>, UiState<List<UserMatchRecord>>> { records ->
-                UiState.Success(records)
-            }
-            .catch { error ->
-                val firestoreError = generateSequence(error) { it.cause }
-                    .filterIsInstance<FirebaseFirestoreException>()
-                    .firstOrNull()
-                if (firestoreError == null && error is CancellationException) throw error
-                val rootError = firestoreError ?: error
-                Log.w(TAG, "Error observing match history", rootError)
-                emit(UiState.Error(rootError.message ?: "Unable to load match history."))
-            }
-            .stateIn(
-                scope = viewModelScope,
-                started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
-                initialValue = UiState.Loading
-            )
+        if (leaderboardRepository == null) {
+            MutableStateFlow<UiState<List<UserMatchRecord>>>(UiState.Success(emptyList())).asStateFlow()
+        } else {
+            leaderboardRepository.observeUserMatches(currentUserId)
+                .map<List<UserMatchRecord>, UiState<List<UserMatchRecord>>> { records ->
+                    UiState.Success(records)
+                }
+                .catch { error ->
+                    val firestoreError = generateSequence(error) { it.cause }
+                        .filterIsInstance<FirebaseFirestoreException>()
+                        .firstOrNull()
+                    if (firestoreError == null && error is CancellationException) throw error
+                    val rootError = firestoreError ?: error
+                    Log.w(TAG, "Error observing match history", rootError)
+                    emit(UiState.Error(rootError.message ?: "Unable to load match history."))
+                }
+                .stateIn(
+                    scope = viewModelScope,
+                    started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
+                    initialValue = UiState.Loading
+                )
+        }
 
     private val _selectedCategoryId = MutableStateFlow(KenyanDecks.categories.first().id)
     val selectedCategoryId: StateFlow<String> = _selectedCategoryId.asStateFlow()
@@ -177,6 +200,8 @@ class ChezaViewModel(
     private val _nicknameMessage = MutableStateFlow<String?>(null)
     val nicknameMessage: StateFlow<String?> = _nicknameMessage.asStateFlow()
 
+    private val recentlyPlayedWords = mutableSetOf<String>()
+
     private var timerJob: Job? = null
     private var flashJob: Job? = null
 
@@ -186,8 +211,7 @@ class ChezaViewModel(
 
     fun getCategory(categoryId: String): KenyanCategory {
         return categories.value.firstOrNull { it.id == categoryId }
-            ?: categories.value.firstOrNull()
-            ?: KenyanDecks.categories.first()
+            ?: KenyanDecks.getCategoryById(categoryId)
     }
 
     fun setTeamCount(count: Int) {
@@ -231,6 +255,10 @@ class ChezaViewModel(
         viewModelScope.launch { preferencesRepository.saveTiltEnabled(enabled) }
     }
 
+    fun setTiltSensitivity(sensitivity: TiltSensitivity) {
+        viewModelScope.launch { preferencesRepository.saveTiltSensitivity(sensitivity) }
+    }
+
     fun setShowCluesByDefault(enabled: Boolean) {
         viewModelScope.launch { preferencesRepository.saveShowCluesByDefault(enabled) }
     }
@@ -247,6 +275,14 @@ class ChezaViewModel(
         viewModelScope.launch { preferencesRepository.saveTouchControlsEnabled(enabled) }
     }
 
+    fun setPassPenaltyEnabled(enabled: Boolean) {
+        viewModelScope.launch { preferencesRepository.savePassPenaltyEnabled(enabled) }
+    }
+
+    fun setMaxPassesPerTurn(maxPasses: Int) {
+        viewModelScope.launch { preferencesRepository.saveMaxPassesPerTurn(maxPasses) }
+    }
+
     fun updatePlayerNickname(newName: String) {
         val cleaned = newName.trim().take(30)
         if (cleaned.length < 2) {
@@ -255,7 +291,12 @@ class ChezaViewModel(
         }
         viewModelScope.launch {
             preferencesRepository.saveCustomNickname(cleaned)
-            val result = leaderboardRepository.updatePlayerNickname(cleaned)
+            val repo = leaderboardRepository
+            if (repo == null) {
+                _nicknameMessage.value = "Saved locally; sign in to sync globally."
+                return@launch
+            }
+            val result = repo.updatePlayerNickname(cleaned)
             _nicknameMessage.value = result.fold(
                 onSuccess = { "Leaderboard nickname updated!" },
                 onFailure = { it.localizedMessage ?: "Saved locally; sync failed." }
@@ -265,6 +306,16 @@ class ChezaViewModel(
 
     fun clearNicknameMessage() {
         _nicknameMessage.value = null
+    }
+
+    private fun buildUnseenFirstDeck(cards: List<CharadesCard>): List<CharadesCard> {
+        val (seen, unseen) = cards.partition { it.word in recentlyPlayedWords }
+        return if (unseen.isEmpty()) {
+            recentlyPlayedWords.removeAll(cards.map { it.word }.toSet())
+            cards.shuffled()
+        } else {
+            unseen.shuffled() + seen.shuffled()
+        }
     }
 
     fun startNewMatch(
@@ -288,7 +339,7 @@ class ChezaViewModel(
                 bestRound = 0
             )
         }
-        val shuffledDeck = category.cards.shuffled()
+        val shuffledDeck = buildUnseenFirstDeck(category.cards)
         _matchState.value = ActiveMatchState(
             phase = if (autoStartCountdown) GamePhase.COUNTDOWN else GamePhase.READY_HANDOFF,
             category = category,
@@ -296,6 +347,9 @@ class ChezaViewModel(
             teams = cleanTeams,
             roundsPerTeam = currentSettings.roundsPerTeam,
             roundSeconds = currentSettings.roundSeconds,
+            passPenaltyEnabled = currentSettings.passPenaltyEnabled,
+            maxPassesPerTurn = currentSettings.maxPassesPerTurn,
+            isGuestMatch = isGuest,
             currentRoundNumber = 1,
             currentTeamIndex = 0,
             countdownValue = 3,
@@ -320,7 +374,7 @@ class ChezaViewModel(
         timerJob?.cancel()
         _matchState.update { state ->
             val replenishedQueue = if (state.deckCursor + 8 >= state.deckQueue.size) {
-                state.deckQueue + state.category.cards.shuffled()
+                state.deckQueue + buildUnseenFirstDeck(state.category.cards)
             } else {
                 state.deckQueue
             }
@@ -380,13 +434,16 @@ class ChezaViewModel(
     fun recordCardOutcome(isCorrect: Boolean) {
         val current = _matchState.value
         if (current.phase != GamePhase.PLAYING || current.isPaused) return
+        if (!isCorrect && !current.canPass) return
         val card = current.currentCard ?: return
+
+        recentlyPlayedWords.add(card.word)
 
         flashJob?.cancel()
         _matchState.update { state ->
             val nextCursor = state.deckCursor + 1
             val extendedQueue = if (nextCursor + 5 >= state.deckQueue.size) {
-                state.deckQueue + state.category.cards.shuffled()
+                state.deckQueue + buildUnseenFirstDeck(state.category.cards)
             } else {
                 state.deckQueue
             }
@@ -425,16 +482,17 @@ class ChezaViewModel(
         val state = _matchState.value
         if (state.phase != GamePhase.ROUND_REVIEW) return
 
-        val turnCorrect = state.currentTurnResults.count { it.isCorrect }
-        val turnPass = state.currentTurnResults.count { !it.isCorrect }
+        val turnCorrect = state.turnCorrectCount
+        val turnPass = state.turnPassCount
+        val turnScore = state.turnScore
 
         val updatedTeams = state.teams.mapIndexed { idx, team ->
             if (idx == state.currentTeamIndex) {
                 team.copy(
-                    score = team.score + turnCorrect,
+                    score = team.score + turnScore,
                     correctTotal = team.correctTotal + turnCorrect,
                     passTotal = team.passTotal + turnPass,
-                    bestRound = maxOf(team.bestRound, turnCorrect)
+                    bestRound = maxOf(team.bestRound, turnScore)
                 )
             } else {
                 team
@@ -474,11 +532,24 @@ class ChezaViewModel(
         val state = _matchState.value
         if (state.isSubmittingMatch || state.matchSavedToLeaderboard) return
 
+        val repo = leaderboardRepository
+        if (repo == null) {
+            _matchState.update {
+                it.copy(
+                    isSubmittingMatch = false,
+                    matchSavedToLeaderboard = false,
+                    submitErrorMessage = "Guest mode — sign in anytime to sync scores."
+                )
+            }
+            return
+        }
+
         val sortedTeams = state.teams.sortedByDescending { it.score }
         val winner = sortedTeams.first()
         val bestRoundOverall = state.teams.maxOfOrNull { it.bestRound } ?: 0
         val totalCorrect = state.teams.sumOf { it.correctTotal }
         val totalPassed = state.teams.sumOf { it.passTotal }
+        val totalPointsScored = state.teams.sumOf { it.score }
         val summaries = sortedTeams.map { "${it.name}: ${it.score} pts" }
         val effectivePlayerName = settings.value.customNickname.trim().ifBlank {
             defaultDisplayName.ifBlank { "Player" }
@@ -486,14 +557,14 @@ class ChezaViewModel(
 
         _matchState.update { it.copy(isSubmittingMatch = true, submitErrorMessage = null) }
         viewModelScope.launch {
-            val result = leaderboardRepository.submitMatchResult(
+            val result = repo.submitMatchResult(
                 playerName = effectivePlayerName,
                 categoryId = state.category.id,
                 categoryName = state.category.title,
                 winningTeam = winner.name,
                 winningScore = winner.score,
                 bestRoundScore = bestRoundOverall,
-                totalMatchPoints = totalCorrect,
+                totalMatchPoints = totalPointsScored,
                 teamSummaries = summaries,
                 roundSeconds = state.roundSeconds,
                 totalCorrect = totalCorrect,
@@ -539,7 +610,7 @@ class ChezaViewModel(
         private const val STOP_TIMEOUT_MILLIS = 5000L
 
         fun factory(
-            leaderboardRepository: LeaderboardRepository,
+            leaderboardRepository: LeaderboardRepository?,
             preferencesRepository: PreferencesRepository,
             currentUserId: String,
             defaultDisplayName: String

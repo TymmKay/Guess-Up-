@@ -30,6 +30,7 @@ data class TiltSensorState(
 @Composable
 fun rememberTiltGestureMonitor(
     enabled: Boolean,
+    sensitivity: com.example.data.TiltSensitivity = com.example.data.TiltSensitivity.STANDARD,
     onGestureTriggered: (TiltGesture) -> Unit
 ): TiltSensorState {
     val context = LocalContext.current
@@ -37,7 +38,7 @@ fun rememberTiltGestureMonitor(
     var sensorState by remember { mutableStateOf(TiltSensorState()) }
     var smoothedZ by remember { mutableFloatStateOf(0f) }
 
-    DisposableEffect(context, enabled) {
+    DisposableEffect(context, enabled, sensitivity) {
         val sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as? SensorManager
         val sensor = sensorManager?.getDefaultSensor(Sensor.TYPE_GRAVITY)
             ?: sensorManager?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
@@ -65,8 +66,8 @@ fun rememberTiltGestureMonitor(
         var armed = false
         var initialized = false
         var lastTriggerMs = 0L
-        val triggerThreshold = 5.4f
-        val neutralThreshold = 2.8f
+        val triggerThreshold = sensitivity.triggerThreshold
+        val neutralThreshold = sensitivity.neutralThreshold
         val cooldownMs = 680L
 
         val listener = object : SensorEventListener {
