@@ -1,6 +1,22 @@
+<p align="center">
+  <img src="public/assets/aistudio/1797069210491_f6b775d0.jpg" alt="GuessUp! Party Game Logo" width="220" />
+</p>
+
 # GuessUp! — Party Charades & Word Game
 
-**GuessUp!** is a fast-paced, landscape-first Android charades and word-guessing party game built with Kotlin, Jetpack Compose, and Firebase. Gather friends, pick a deck, hold your phone up or pass it around, and race the clock to describe, act out, or tilt through 336 curated words across 6 themed decks.
+**GuessUp!** is a fast-paced, landscape-first Android charades and word-guessing party game built with Kotlin, Jetpack Compose, and Firebase. Gather friends, pick a deck, hold your phone up or pass it around, and race the clock to describe, act out, or tilt through **336 curated words** across **6 themed decks**.
+
+---
+
+## Screenshots
+
+### Decks & Quick Launch
+![GuessUp! Decks & Quick Launch](public/assets/aistudio/Screenshot_20261212-134649_c3cbd17b.jpg)
+
+### Active Landscape Gameplay
+| Describe / Tilt Card | Live Round Scoring | Fast Turn Flow |
+| :---: | :---: | :---: |
+| ![Gameplay - Hair Salon](public/assets/aistudio/Screenshot_20261212-134656_8edf7577.jpg) | ![Gameplay - Water Tank](public/assets/aistudio/Screenshot_20261212-134701_a11a27bf.jpg) | ![Gameplay - First Aid Kit](public/assets/aistudio/Screenshot_20261212-134703_b9b0743f.jpg) |
 
 ---
 
@@ -26,6 +42,12 @@
   - Post-round **card review** to adjust any missed or disputed calls before finalizing scores.
 - **Global Leaderboard & Match History**
   - Sign in with Google via Jetpack Credential Manager to sync scores to the **Cloud Firestore** leaderboard and track past match results.
+
+---
+
+## Release (`v1.0.0`)
+
+See [CHANGELOG.md](CHANGELOG.md) for the full **GuessUp! v1.0.0** release notes, or download the APK from the repository's **Releases** page once published.
 
 ---
 
