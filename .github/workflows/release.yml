@@ -1,4 +1,4 @@
-}name: Build & Release APK
+name: Build & Release APK
 
 on:
   push:
@@ -65,7 +65,7 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ steps.release_meta.outputs.tag }
+          tag_name: ${{ steps.release_meta.outputs.tag }}
           name: "GuessUp! ${{ steps.release_meta.outputs.tag }}"
           body_path: CHANGELOG.md
           files: ${{ steps.release_meta.outputs.apk }}
